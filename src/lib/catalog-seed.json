@@ -1,0 +1,632 @@
+[
+  {
+    "slug": "classic-creamy",
+    "category": "creamy",
+    "name": "Classic Creamy",
+    "note": "Peanuts + rock salt. That's it.",
+    "description": "Peanuts + rock salt. That's it.",
+    "sizeLabel": "340g",
+    "pricePaise": 34900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.9,
+    "tag": "Bestseller",
+    "tone": "mustard",
+    "status": "live",
+    "ingredients": "Roasted peanuts, rock salt.",
+    "facts": [
+      [
+        "Ingredients",
+        "2"
+      ],
+      [
+        "Added sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/7m-aAY8fLrE/download?w=900",
+        "alt": "Classic Creamy peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 10
+  },
+  {
+    "slug": "unsalted-smooth",
+    "category": "creamy",
+    "name": "Unsalted Smooth",
+    "note": "Pure roasted peanut, nothing more.",
+    "description": "Pure roasted peanut, nothing more.",
+    "sizeLabel": "340g",
+    "pricePaise": 32900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.7,
+    "tag": "No salt",
+    "tone": "mustard",
+    "status": "live",
+    "ingredients": "Roasted peanuts.",
+    "facts": [
+      [
+        "Ingredients",
+        "1"
+      ],
+      [
+        "Salt",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/u256GzFi7Gw/download?w=900",
+        "alt": "Unsalted Smooth peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 20
+  },
+  {
+    "slug": "honey-drizzle",
+    "category": "creamy",
+    "name": "Honey Drizzle",
+    "note": "Wild forest honey folded in.",
+    "description": "Wild forest honey folded in.",
+    "sizeLabel": "340g",
+    "pricePaise": 39900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.8,
+    "tag": "New",
+    "tone": "mustard",
+    "status": "live",
+    "ingredients": "Roasted peanuts, forest honey, rock salt.",
+    "facts": [
+      [
+        "Refined sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Texture",
+        "Smooth"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/4bplAb9rLG8/download?w=900",
+        "alt": "Honey Drizzle peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 30
+  },
+  {
+    "slug": "chunky-classic",
+    "category": "crunchy",
+    "name": "Chunky Classic",
+    "note": "Big roasted bits in every spoon.",
+    "description": "Big roasted bits in every spoon.",
+    "sizeLabel": "340g",
+    "pricePaise": 34900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.8,
+    "tag": "Bestseller",
+    "tone": "blue",
+    "status": "live",
+    "ingredients": "Roasted peanuts, rock salt.",
+    "facts": [
+      [
+        "Ingredients",
+        "2"
+      ],
+      [
+        "Added sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/u256GzFi7Gw/download?w=900",
+        "alt": "Chunky Classic peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 10
+  },
+  {
+    "slug": "jaggery-crunch",
+    "category": "crunchy",
+    "name": "Jaggery Crunch",
+    "note": "Sweetened with desi jaggery.",
+    "description": "Sweetened with desi jaggery.",
+    "sizeLabel": "340g",
+    "pricePaise": 37900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.9,
+    "tag": "Favourite",
+    "tone": "blue",
+    "status": "live",
+    "ingredients": "Roasted peanuts, jaggery, rock salt.",
+    "facts": [
+      [
+        "Refined sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Texture",
+        "Chunky"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/7m-aAY8fLrE/download?w=900",
+        "alt": "Jaggery Crunch peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 20
+  },
+  {
+    "slug": "sea-salt-crunch",
+    "category": "crunchy",
+    "name": "Sea Salt Crunch",
+    "note": "Flaky salt, extra-dark roast.",
+    "description": "Flaky salt, extra-dark roast.",
+    "sizeLabel": "340g",
+    "pricePaise": 36900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.6,
+    "tag": "Bold",
+    "tone": "blue",
+    "status": "live",
+    "ingredients": "Dark-roasted peanuts, sea salt flakes.",
+    "facts": [
+      [
+        "Ingredients",
+        "2"
+      ],
+      [
+        "Added sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/RUqCyjDQZ-A/download?w=900",
+        "alt": "Sea Salt Crunch peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 30
+  },
+  {
+    "slug": "dark-cocoa",
+    "category": "flavoured",
+    "name": "Dark Cocoa",
+    "note": "70% cocoa, low sugar.",
+    "description": "70% cocoa, low sugar.",
+    "sizeLabel": "340g",
+    "pricePaise": 42900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.9,
+    "tag": "Favourite",
+    "tone": "rose",
+    "status": "live",
+    "ingredients": "Roasted peanuts, cocoa (70%), jaggery, rock salt.",
+    "facts": [
+      [
+        "Refined sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Texture",
+        "Smooth"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/4bplAb9rLG8/download?w=900",
+        "alt": "Dark Cocoa peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 10
+  },
+  {
+    "slug": "cinnamon-maple",
+    "category": "flavoured",
+    "name": "Cinnamon Maple",
+    "note": "Warm spice, a little maple.",
+    "description": "Warm spice, a little maple.",
+    "sizeLabel": "340g",
+    "pricePaise": 41900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.7,
+    "tag": "Seasonal",
+    "tone": "rose",
+    "status": "live",
+    "ingredients": "Roasted peanuts, maple syrup, cinnamon, rock salt.",
+    "facts": [
+      [
+        "Refined sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Texture",
+        "Smooth"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/68sCn9bY0PY/download?w=900",
+        "alt": "Cinnamon Maple peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 20
+  },
+  {
+    "slug": "coffee-crunch",
+    "category": "flavoured",
+    "name": "Coffee Crunch",
+    "note": "Ground arabica, crunchy bits.",
+    "description": "Ground arabica, crunchy bits.",
+    "sizeLabel": "340g",
+    "pricePaise": 43900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": 4.8,
+    "tag": "New",
+    "tone": "rose",
+    "status": "live",
+    "ingredients": "Roasted peanuts, ground arabica coffee, jaggery, rock salt.",
+    "facts": [
+      [
+        "Refined sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Texture",
+        "Chunky"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/RUqCyjDQZ-A/download?w=900",
+        "alt": "Coffee Crunch peanut butter"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 30
+  },
+  {
+    "slug": "jaipuri-masala-edamame",
+    "category": "edamame",
+    "name": "Jaipuri Masala Edamame",
+    "note": "Lal mirch, amchur and chaat masala. Johari Bazaar chaat, in a pouch.",
+    "description": "Lal mirch, amchur and chaat masala. Johari Bazaar chaat, in a pouch.",
+    "sizeLabel": "35g",
+    "pricePaise": 4900,
+    "compareAtPaise": null,
+    "stock": 200,
+    "rating": null,
+    "tag": "12g protein*",
+    "tone": "mustard",
+    "status": "live",
+    "ingredients": "Edamame, rice bran oil, Sambhar salt, lal mirch, amchur, kasuri methi, chaat masala.",
+    "facts": [
+      [
+        "Protein per pack",
+        "12g*"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Maida",
+        "None"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "/images/snack-masala-edamame.svg",
+        "alt": "Jaipuri Masala Edamame pack"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 10
+  },
+  {
+    "slug": "sambhar-salted-edamame",
+    "category": "edamame",
+    "name": "Sambhar Salted Edamame",
+    "note": "Edamame and salt from Sambhar Lake. Three ingredients, nothing to hide.",
+    "description": "Edamame and salt from Sambhar Lake. Three ingredients, nothing to hide.",
+    "sizeLabel": "35g",
+    "pricePaise": 4900,
+    "compareAtPaise": null,
+    "stock": 200,
+    "rating": null,
+    "tag": "Jain-friendly",
+    "tone": "blue",
+    "status": "live",
+    "ingredients": "Edamame, rice bran oil, Sambhar salt.",
+    "facts": [
+      [
+        "Protein per pack",
+        "12g*"
+      ],
+      [
+        "Ingredients",
+        "3"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "/images/snack-salted-edamame.svg",
+        "alt": "Sambhar Salted Edamame pack"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 20
+  },
+  {
+    "slug": "mandi-mix-chips",
+    "category": "chips",
+    "name": "Mandi Mix Vegetable Chips",
+    "note": "Beetroot, sweet potato, okra and carrot from Muhana Mandi, with Rajasthani masala.",
+    "description": "Beetroot, sweet potato, okra and carrot from Muhana Mandi, with Rajasthani masala.",
+    "sizeLabel": "45g",
+    "pricePaise": 4900,
+    "compareAtPaise": null,
+    "stock": 200,
+    "rating": null,
+    "tag": "No palm oil",
+    "tone": "rose",
+    "status": "live",
+    "ingredients": "Beetroot, sweet potato, okra, carrot, rice bran oil, rock salt, Rajasthani masala.",
+    "facts": [
+      [
+        "Cooking method",
+        "[Vacuum-cooked / baked]"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Jain-friendly",
+        "No (root veg)"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "/images/snack-mandi-mix-chips.svg",
+        "alt": "Mandi Mix Vegetable Chips pack"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 10
+  },
+  {
+    "slug": "palak-patta-chips",
+    "category": "chips",
+    "name": "Palak Patta Spinach Chips",
+    "note": "Real spinach and chickpea, baked, with pudina-jeera. Palak, but make it a snack.",
+    "description": "Real spinach and chickpea, baked, with pudina-jeera. Palak, but make it a snack.",
+    "sizeLabel": "45g",
+    "pricePaise": 4900,
+    "compareAtPaise": null,
+    "stock": 200,
+    "rating": null,
+    "tag": "Baked",
+    "tone": "green",
+    "status": "live",
+    "ingredients": "Spinach, chickpea flour, [millet flour], rice bran oil, Sambhar salt, pudina, jeera.",
+    "facts": [
+      [
+        "Cooking method",
+        "Baked"
+      ],
+      [
+        "Maida",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "/images/snack-palak-patta-chips.svg",
+        "alt": "Palak Patta Spinach Chips pack"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 20
+  },
+  {
+    "slug": "first-crunch-box",
+    "category": "box",
+    "name": "First Crunch Box",
+    "note": "One of each snack in the gang, so you find your favourite before you commit.",
+    "description": "One pack each of Jaipuri Masala Edamame (35g), Sambhar Salted Edamame (35g), Mandi Mix Vegetable Chips (45g) and Palak Patta Spinach Chips (45g). Free delivery.",
+    "sizeLabel": "4 packs",
+    "pricePaise": 19900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Free delivery",
+    "tone": "rose",
+    "status": "live",
+    "ingredients": "See each pack.",
+    "facts": [
+      [
+        "Packs",
+        "4"
+      ],
+      [
+        "Delivery",
+        "Free"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "/images/crunch-box.svg",
+        "alt": "Open First Crunch Box with one pack of each snack"
+      }
+    ],
+    "launchAt": null,
+    "sortOrder": 10
+  },
+  {
+    "slug": "chai-masala-crunch",
+    "category": "flavoured",
+    "name": "Chai Masala Crunch",
+    "note": "Adrak, elaichi and a whisper of jaggery.",
+    "description": "A sample product in waitlist status, to show the coming-soon flow. Edit or delete it in the admin panel.",
+    "sizeLabel": "340g",
+    "pricePaise": 44900,
+    "compareAtPaise": null,
+    "stock": 0,
+    "rating": null,
+    "tag": "Coming soon",
+    "tone": "rose",
+    "status": "waitlist",
+    "ingredients": "Roasted peanuts, jaggery, ginger, cardamom, rock salt.",
+    "facts": [
+      [
+        "Refined sugar",
+        "None"
+      ],
+      [
+        "Palm oil",
+        "None"
+      ],
+      [
+        "Texture",
+        "Chunky"
+      ],
+      [
+        "Made in",
+        "Jaipur"
+      ]
+    ],
+    "images": [
+      {
+        "url": "https://unsplash.com/photos/4bplAb9rLG8/download?w=900",
+        "alt": "Chai Masala Crunch peanut butter"
+      }
+    ],
+    "launchAt": "2027-01-15T00:00:00+05:30",
+    "sortOrder": 40
+  }
+]
