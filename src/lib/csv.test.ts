@@ -20,8 +20,8 @@ describe("parseProductCsv", () => {
     const r = parseProductCsv(CSV_TEMPLATE);
     expect(r.errors).toEqual([]);
     expect(r.rows).toHaveLength(1);
-    expect(r.rows[0].product).toMatchObject({ slug: "gud-til-crunch", status: "waitlist", pricePaise: 39900, facts: [["Palm oil", "None"], ["Made in", "Jaipur"]] });
-    expect(r.rows[0].imageUrl).toBe("https://example.com/gud-til.jpg");
+    expect(r.rows[0].product).toMatchObject({ slug: "jowar-puffs", category: "puffs", status: "waitlist", pricePaise: 9900, facts: [["Fibre per 100g", "12.6g"], ["Palm oil", "None"]] });
+    expect(r.rows[0].imageUrl).toBe("https://example.com/jowar-puffs.jpg");
   });
   it("reports row errors with line numbers and keeps good rows", () => {
     const csv = "name,category,price,image_url\nGood One,chips,49,\nBad Cat,cakes,49,\nNo Price,chips,,\nGood One,chips,49,\nBad Img,chips,49,ftp://x\n";

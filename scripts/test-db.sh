@@ -22,6 +22,8 @@ PSQL=(psql -h "$DATA" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 export PGOPTIONS="-c client_min_messages=warning"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/0001_init.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/0001_init.sql"   # migration must be re-runnable
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/0002_snack_range.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/0002_snack_range.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/seed.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/seed.sql"   # seed must be re-runnable
 PGOPTIONS="" "${PSQL[@]}" -f "$ROOT/tests/db/rls.test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'

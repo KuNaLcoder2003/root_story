@@ -29,13 +29,17 @@ describe("products", () => {
       expect(parsed.success, `${p.slug}: ${!parsed.success && parsed.error.issues[0].message}`).toBe(true);
       expect(p.images.length).toBeGreaterThan(0);
     }
-    expect(all.some((p) => p.status === "waitlist")).toBe(true);
     expect(all.filter((p) => p.category === "box")).toHaveLength(1);
+    // Front and back of every snack pack, for the flip on cards and product pages
+    for (const p of all.filter((x) => x.category !== "box")) expect(p.images).toHaveLength(2);
   });
 
-  it("sorts peanut butter, then snacks, then boxes", () => {
-    const cats = sortProducts(demoCatalog()).map((p) => p.category);
-    expect(cats.indexOf("box")).toBe(cats.length - 1);
-    expect(cats.indexOf("creamy")).toBe(0);
+  it("sorts snacks, then combos, then the old peanut-butter range", () => {
+    const demo = demoCatalog();
+    const legacy = { ...demo[0], id: "old", slug: "old", category: "creamy" as const };
+    const cats = sortProducts([legacy, ...demo]).map((p) => p.category);
+    expect(cats[0]).toBe("edamame");
+    expect(cats.indexOf("puffs")).toBeLessThan(cats.indexOf("box"));
+    expect(cats.indexOf("creamy")).toBe(cats.length - 1);
   });
 });

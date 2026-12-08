@@ -49,7 +49,7 @@ export const CSV_COLUMNS = [
 export const CSV_TEMPLATE =
   CSV_COLUMNS.join(",") +
   "\n" +
-  'Gud Til Crunch,,crunchy,waitlist,399,340g,0,Coming soon,blue,"Jaggery and sesame, roasted together.",,"Roasted peanuts, jaggery, sesame, rock salt.","Palm oil: None; Made in: Jaipur",https://example.com/gud-til.jpg,2027-02-01\n';
+  'Jowar Puffs,,puffs,waitlist,99,100g,0,Desi Poppers,blue,"Popped jowar millet with tandoori spices.",,"Jowar flour, rice bran oil, iodised salt, tandoori powder.","Fibre per 100g: 12.6g; Palm oil: None",https://example.com/jowar-puffs.jpg,2027-02-01\n';
 
 export interface ImportRow {
   line: number;
@@ -100,7 +100,7 @@ export function parseProductCsv(text: string, defaultStatus: ProductInput["statu
       sizeLabel: get("size"),
       stock: get("stock") || "0",
       tag: get("tag"),
-      tone: get("tone").toLowerCase() || "mustard",
+      tone: get("tone").toLowerCase() || "green",
       note: get("note"),
       description: get("description"),
       ingredients: get("ingredients"),

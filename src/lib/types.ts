@@ -1,9 +1,11 @@
 /* Shared domain types. DB rows are snake_case; the app uses camelCase. */
 
-export const CATEGORIES = ["creamy", "crunchy", "flavoured", "edamame", "chips", "box"] as const;
+/* Snacks first. The peanut-butter categories stay so old orders and archived products still load. */
+export const CATEGORIES = ["edamame", "chips", "puffs", "box", "creamy", "crunchy", "flavoured"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export const TONES = ["mustard", "blue", "rose", "green"] as const;
+/* Pack colours: green = edamame lime, sage = spinach, blue = jowar, mustard = boxes; rose is the old range */
+export const TONES = ["green", "sage", "blue", "mustard", "rose"] as const;
 export type Tone = (typeof TONES)[number];
 
 export const PRODUCT_STATUSES = ["draft", "waitlist", "live", "archived"] as const;

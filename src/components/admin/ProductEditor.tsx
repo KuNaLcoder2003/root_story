@@ -8,7 +8,7 @@ import { Alert, SelectField, TextArea, TextField } from "@/components/ui";
 import { ProductStatusBadge } from "./ProductTable";
 import { getPublicEnv } from "@/lib/env";
 import { checkImageFile, PRODUCT_BUCKET, resolveImageUrl, storagePathFor } from "@/lib/images";
-import { CATEGORY_LABEL, STATUS_LABEL } from "@/lib/products";
+import { CATEGORY_LABEL, STATUS_LABEL, TONE_LABEL } from "@/lib/products";
 import { slugify } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORIES, PRODUCT_STATUSES, TONES, type ProductStatus } from "@/lib/types";
@@ -31,10 +31,10 @@ function initialValues(p?: AdminProduct): Values {
   return {
     name: p?.name ?? "",
     slug: p?.slug ?? "",
-    category: p?.category ?? "creamy",
+    category: p?.category ?? "edamame",
     status: p?.status ?? "draft",
     tag: p?.tag ?? "",
-    tone: p?.tone ?? "mustard",
+    tone: p?.tone ?? "green",
     note: p?.note ?? "",
     description: p?.description ?? "",
     sizeLabel: p?.sizeLabel ?? "",
@@ -159,11 +159,11 @@ export function ProductEditor({ product }: { product?: AdminProduct }) {
           />
           <div className="rs-form-row">
             <SelectField label="Category" name="category" value={values.category} onChange={set("category")} options={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))} />
-            <SelectField label="Colour" name="tone" value={values.tone} onChange={set("tone")} options={TONES.map((t) => ({ value: t, label: t[0].toUpperCase() + t.slice(1) }))} />
+            <SelectField label="Colour" name="tone" value={values.tone} onChange={set("tone")} options={TONES.map((t) => ({ value: t, label: TONE_LABEL[t] }))} />
           </div>
           <div className="rs-form-row">
-            <TextField label="Tag on the card" name="tag" value={values.tag} onChange={set("tag")} error={errors.tag} hint="Bestseller, New, 12g protein*…" />
-            <TextField label="Pack size" name="sizeLabel" value={values.sizeLabel} onChange={set("sizeLabel")} error={errors.sizeLabel} hint="340g, 35g, 4 packs…" />
+            <TextField label="Tag on the card" name="tag" value={values.tag} onChange={set("tag")} error={errors.tag} hint="The flavour name on the pack: Masala, Leaf on Fire…" />
+            <TextField label="Pack size" name="sizeLabel" value={values.sizeLabel} onChange={set("sizeLabel")} error={errors.sizeLabel} hint="100g, 3 packs…" />
           </div>
           <TextField label="One-line description" name="note" value={values.note} onChange={set("note")} error={errors.note} hint="Shown on the product card" />
           <TextArea label="Full description" name="description" value={values.description} onChange={set("description")} error={errors.description} rows={4} />

@@ -7,11 +7,24 @@ import type { OrderStatus } from "@/lib/types";
 
 /* Small building blocks shared by the store, account and admin pages. */
 
-export function PageHead({ lines, lead, children, as = "h1" }: { lines: [string, string?]; lead?: ReactNode; children?: ReactNode; as?: "h1" | "h2" }) {
+export function PageHead({
+  lines,
+  lead,
+  kicker,
+  children,
+  as = "h1",
+}: {
+  lines: [string, string?];
+  lead?: ReactNode;
+  kicker?: string;
+  children?: ReactNode;
+  as?: "h1" | "h2";
+}) {
   const Tag = as;
   return (
     <div className="rs-page-head">
       <div>
+        {kicker && <p className="rs-kicker">{kicker}</p>}
         <Tag className="rs-h2 rs-page-title">
           <span className="rs-h-line">{lines[0]}</span>
           {lines[1] && <span className="rs-h-line rs-accent">{lines[1]}</span>}
@@ -124,9 +137,11 @@ export function SubmitButton({ children, pendingLabel, className = "rs-btn" }: {
   );
 }
 
-export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+/** `art` is a mascot from the back of a pack, e.g. /images/mascots/spinach.webp */
+export function EmptyState({ title, art, children }: { title: string; art?: string; children?: ReactNode }) {
   return (
     <div className="rs-empty">
+      {art && <img className="rs-empty-art" src={art} alt="" />}
       <p className="rs-empty-title">{title}</p>
       {children}
     </div>

@@ -1,45 +1,31 @@
 "use client";
 
-import { useRef, type MouseEvent } from "react";
+import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CONTACT, INSTAGRAM } from "./content";
 import { EASE, SplitReveal } from "./motion";
 import { Logo } from "./icons";
-import { useStore } from "@/components/store";
-import type { Category } from "@/lib/types";
 
-/* Navy footer; the giant wordmark rises letter by letter as you reach the end */
+/* Deep-green footer; the giant wordmark rises letter by letter as you reach the end */
 
-export function Footer() {
+export function Footer({ shopLinks }: { shopLinks: { label: string; href: string }[] }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const { showProduct } = useStore();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
   const markY = useTransform(scrollYProgress, [0, 1], ["30%", "0%"]);
 
-  const go = (slug: string, category: Category) => (e: MouseEvent) => {
-    e.preventDefault();
-    showProduct({ slug, category });
-  };
-
-  const columns: { title: string; links: { label: string; href: string; onClick?: (e: MouseEvent) => void; external?: boolean }[] }[] = [
+  const columns: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
     {
       title: "Shop",
-      links: [
-        { label: "Peanut butter", href: "/?tab=creamy#shop", onClick: go("classic-creamy", "creamy") },
-        { label: "Edamame", href: "/?tab=edamame#shop", onClick: go("jaipuri-masala-edamame", "edamame") },
-        { label: "Veggie chips", href: "/?tab=chips#shop", onClick: go("mandi-mix-chips", "chips") },
-        { label: "Boxes & gifting", href: "/#box" },
-        { label: "Batch drops", href: "/#drop" },
-      ],
+      links: [...shopLinks, { label: "Build a box", href: "/#box" }, { label: "Batch drops", href: "/#drop" }],
     },
     {
       title: "Learn",
       links: [
-        { label: "What is edamame", href: "/#learn" },
         { label: "Back of the pack", href: "/#back" },
-        { label: "Our story", href: "/#jaipur" },
-        { label: "Made in Jaipur", href: "/#jaipur" },
+        { label: "Craving finder", href: "/#finder" },
+        { label: "Our story", href: "/#story" },
+        { label: "FAQ", href: "/#faq" },
       ],
     },
     {
@@ -47,7 +33,6 @@ export function Footer() {
       links: [
         { label: "Track your order", href: "/track" },
         { label: "Your account", href: "/account" },
-        { label: "FAQ", href: "/#faq" },
         { label: "Delivery & damaged packs", href: "/#faq" },
         { label: `Instagram ${INSTAGRAM.handle}`, href: INSTAGRAM.url, external: true },
       ],
@@ -75,6 +60,12 @@ export function Footer() {
               <span>{CONTACT.address}</span>
               <span>{CONTACT.fssai}</span>
             </address>
+            <ul className="rs-pay" aria-label="Ways to pay">
+              <li>UPI</li>
+              <li>Cards</li>
+              <li>Netbanking</li>
+              <li>Wallets</li>
+            </ul>
           </div>
 
           {columns.map((col) => (
@@ -83,7 +74,7 @@ export function Footer() {
               <ul>
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <a href={l.href} onClick={l.onClick} {...(l.external ? { target: "_blank", rel: "noreferrer" } : {})}>
+                    <a href={l.href} {...(l.external ? { target: "_blank", rel: "noreferrer" } : {})}>
                       {l.label}
                     </a>
                   </li>
@@ -98,8 +89,8 @@ export function Footer() {
         </motion.p>
 
         <div className="rs-footer-base">
-          <p>*Protein and nutrition figures are targets until lab-verified.</p>
-          <p>© {new Date().getFullYear()} The Root Story · Made in Jaipur</p>
+          <p>*Edamame Beans and Jowar Puffs, per 100g. Nutrition figures are from each pack&apos;s table.</p>
+          <p>© {new Date().getFullYear()} The Root Story · Rooted in Jaipur</p>
         </div>
       </div>
     </footer>

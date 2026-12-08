@@ -87,10 +87,10 @@ export function CheckoutClient({
 
   if (ready && lines.length === 0) {
     return (
-      <EmptyState title="Nothing to check out">
+      <EmptyState title="Nothing to check out" art="/images/mascots/jowar.webp">
         <p>Your jhola is empty.</p>
         <Link className="rs-btn" href="/#shop">
-          SHOP THE GANG
+          SHOP THE SNACKS
         </Link>
       </EmptyState>
     );
@@ -150,7 +150,7 @@ export function CheckoutClient({
           {lines.map((l) => (
             <li key={l.productId}>
               <span>
-                {l.name} <span style={{ color: "var(--ink-soft)" }}>× {l.quantity}</span>
+                {l.name} <span className="rs-summary-qty">× {l.quantity}</span>
               </span>
               <strong>{formatRupees(l.unitPricePaise * l.quantity)}</strong>
             </li>

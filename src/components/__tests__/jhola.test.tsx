@@ -4,13 +4,14 @@ import userEvent from "@testing-library/user-event";
 import { renderWithStore } from "@/test/render";
 import { JholaPage } from "@/components/checkout/JholaPage";
 import { ProductCard } from "@/components/landing/ProductCard";
+import { ProductDetail } from "@/components/product/ProductDetail";
 import { lineFromProduct } from "@/lib/cart";
 import { demoCatalog } from "@/lib/products";
 
 const catalog = demoCatalog();
-const creamy = catalog.find((p) => p.slug === "classic-creamy")!;
-const edamame = catalog.find((p) => p.slug === "jaipuri-masala-edamame")!;
-const comingSoon = catalog.find((p) => p.status === "waitlist")!;
+const edamame = catalog.find((p) => p.slug === "edamame-beans-masala")!; // ₹149
+const jowar = catalog.find((p) => p.slug === "jowar-puffs-desi-poppers")!; // ₹99
+const comingSoon = { ...jowar, id: "next-flavour", slug: "next-flavour", name: "Next Flavour", status: "waitlist" as const };
 
 function seedJhola(lines: ReturnType<typeof lineFromProduct>[]) {
   window.localStorage.setItem("rs-jhola-v2", JSON.stringify(lines));
@@ -31,38 +32,38 @@ describe("Jhola page", () => {
   });
 
   it("totals the saved jhola and charges delivery under ₹399", async () => {
-    seedJhola([lineFromProduct(edamame, 2)]);
+    seedJhola([lineFromProduct(jowar, 2)]);
     renderWithStore(<JholaPage />);
     const summary = await screen.findByRole("complementary", { name: "Order summary" });
-    expect(within(summary).getByText("₹98")).toBeInTheDocument();
+    expect(within(summary).getByText("₹198")).toBeInTheDocument();
     expect(within(summary).getByText("₹49")).toBeInTheDocument(); // delivery
-    expect(within(summary).getByText("₹147")).toBeInTheDocument();
-    expect(screen.getByText(/₹301 more for free delivery/)).toBeInTheDocument();
+    expect(within(summary).getByText("₹247")).toBeInTheDocument();
+    expect(screen.getByText(/₹201 more for free delivery/)).toBeInTheDocument();
   });
 
   it("updates quantities and unlocks free delivery", async () => {
-    seedJhola([lineFromProduct(creamy, 1)]);
+    seedJhola([lineFromProduct(edamame, 2)]);
     renderWithStore(<JholaPage />);
-    await userEvent.click(await screen.findByRole("button", { name: `One more ${creamy.name}` }));
+    await userEvent.click(await screen.findByRole("button", { name: `One more ${edamame.name}` }));
     const summary = screen.getByRole("complementary", { name: "Order summary" });
-    await waitFor(() => expect(within(summary).getAllByText("₹698")).toHaveLength(2));
+    await waitFor(() => expect(within(summary).getAllByText("₹447")).toHaveLength(2));
     expect(within(summary).getByText("Free")).toBeInTheDocument();
     expect(screen.getByText("Free delivery unlocked")).toBeInTheDocument();
   });
 
   it("removes a line at zero", async () => {
-    seedJhola([lineFromProduct(creamy, 1), lineFromProduct(edamame, 1)]);
+    seedJhola([lineFromProduct(edamame, 1), lineFromProduct(jowar, 1)]);
     renderWithStore(<JholaPage />);
-    await userEvent.click(await screen.findByRole("button", { name: `Remove ${creamy.name}` }));
-    await waitFor(() => expect(screen.queryByRole("link", { name: creamy.name })).not.toBeInTheDocument());
-    expect(screen.getByRole("link", { name: edamame.name })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: `Remove ${edamame.name}` }));
+    await waitFor(() => expect(screen.queryByRole("link", { name: edamame.name })).not.toBeInTheDocument());
+    expect(screen.getByRole("link", { name: jowar.name })).toBeInTheDocument();
   });
 
   it("drops items the server says are no longer on sale", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ products: [{ ...creamy, status: "archived" }, edamame] }))));
-    seedJhola([lineFromProduct(creamy, 1), lineFromProduct(edamame, 1)]);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ products: [{ ...edamame, status: "archived" }, jowar] }))));
+    seedJhola([lineFromProduct(edamame, 1), lineFromProduct(jowar, 1)]);
     renderWithStore(<JholaPage />);
-    await waitFor(() => expect(screen.queryByRole("link", { name: creamy.name })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("link", { name: edamame.name })).not.toBeInTheDocument());
   });
 });
 
@@ -84,21 +85,51 @@ describe("Product card", () => {
     expect(screen.getByRole("link", { name: /JOIN WAITLIST/ })).toHaveAttribute("href", `/products/${comingSoon.slug}#waitlist`);
   });
 
+  it("adds the picked number of packs", async () => {
+    renderWithStore(
+      <>
+        <ProductCard product={edamame} />
+        <JholaPage />
+      </>,
+    );
+    await userEvent.click(screen.getByRole("radio", { name: /3 packs/ }));
+    expect(screen.getByText(/₹149 a pack/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /ADD TO JHOLA/ }));
+    expect(await screen.findByText("3 items, ready when you are.")).toBeInTheDocument();
+  });
+
   it("shows sold out when stock runs out", () => {
-    renderWithStore(<ProductCard product={{ ...creamy, stock: 0 }} />);
+    renderWithStore(<ProductCard product={{ ...edamame, stock: 0 }} />);
     expect(screen.getByText("SOLD OUT")).toBeInTheDocument();
   });
 
   it("flips to the back of the pack and back", async () => {
-    renderWithStore(<ProductCard product={creamy} />);
-    const front = `Flip ${creamy.name} to read the back of the pack`;
+    renderWithStore(<ProductCard product={edamame} />);
+    const front = `Flip ${edamame.name} to read the back of the pack`;
     await userEvent.click(screen.getByRole("button", { name: front }));
     // Only the face that's showing is reachable by keyboard and screen readers
     const back = screen.getByRole("button", { name: /Flip back/ });
     expect(screen.queryByRole("button", { name: front })).not.toBeInTheDocument();
-    expect(screen.getByText(creamy.ingredients)).toBeInTheDocument();
+    expect(screen.getByText(edamame.ingredients)).toBeInTheDocument();
+    expect(screen.getByRole("rowheader", { name: "Protein" })).toBeInTheDocument();
     await userEvent.click(back);
     expect(await screen.findByRole("button", { name: front })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Flip back/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("Product page", () => {
+  it("sells a live product with the back of the pack", async () => {
+    renderWithStore(<ProductDetail product={edamame} userEmail={null} />);
+    expect(screen.getByRole("heading", { level: 1, name: edamame.name })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Back of the pack" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "One more" }));
+    expect(screen.getByRole("button", { name: /ADD TO JHOLA · ₹298/ })).toBeInTheDocument();
+  });
+
+  it("offers the waitlist, not checkout, for coming-soon products", () => {
+    renderWithStore(<ProductDetail product={comingSoon} userEmail={null} />);
+    expect(screen.getByRole("heading", { name: "Join the waitlist" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /ADD TO JHOLA/ })).not.toBeInTheDocument();
   });
 });

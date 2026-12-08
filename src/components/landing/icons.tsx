@@ -3,31 +3,56 @@
 import { motion } from "framer-motion";
 import { EASE } from "./motion";
 
+/** The pack wordmark: THE / ROOT / STORY, with the linked O's and the root under the last O.
+    `inline` sets it on one line (the vertical logotype in the hero, the footer). */
+export function Lockup({ inline = false }: { inline?: boolean }) {
+  return (
+    <span className={`rs-lockup${inline ? " rs-lockup-inline" : ""}`} aria-hidden="true">
+      <span className="rs-lockup-the">THE</span>
+      <span className="rs-lockup-word">
+        R
+        <svg className="rs-lockup-oo" viewBox="0 0 28.5 19.5">
+          <circle cx="8.6" cy="8.6" r="7.6" />
+          <circle cx="19.4" cy="10.6" r="7.6" />
+        </svg>
+        T
+      </span>
+      <span className="rs-lockup-word">
+        ST
+        <svg className="rs-lockup-o" viewBox="0 0 17 30">
+          <circle cx="8.5" cy="8.6" r="7.6" />
+          <path d="M8.5 16.2V23M4 19.6h9M8.5 23l-3.6 5.2M8.5 23l3.6 5.2" />
+        </svg>
+        RY
+      </span>
+    </span>
+  );
+}
+
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <a className={`rs-logo${light ? " rs-logo-light" : ""}`} href="/" aria-label="The Root Story home">
-      <LogoMark />
-      <span>
-        <small>THE</small>ROOT STORY
-      </span>
+      <Lockup />
     </a>
   );
 }
 
-export function LogoMark({ size }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
-      <circle cx="24" cy="24" r="23" fill="#B8406A" />
-      <path d="M24 9c6 0 10 4.5 10 10 0 3.5-2.4 5.5-2.4 9s2.4 5 2.4 8.5c0 5-4.2 8-10 8s-10-3-10-8c0-3.5 2.4-5 2.4-8.5S14 22.5 14 19c0-5.5 4-10 10-10Z" fill="#FBF7F6" />
-      <path d="M24 44v-8M24 36c-3-1-5-3-6-6M24 36c3-1 5-3 6-6" stroke="#1D2147" strokeWidth="2" strokeLinecap="round" fill="none" />
-    </svg>
-  );
-}
+/* Separators for the running bands: a bean, a leaf and a puff, one per snack */
+export const Bean = () => (
+  <svg className="rs-band-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M7.5 3.5c2.6-.9 4.6.9 4.9 3.1.2 1.4 1.2 2.2 2.6 2.5 2.4.6 4.2 2.6 3.4 5.3-.9 3.2-4.9 5.6-9.4 5.6C5 20 2.8 16.4 3.3 12.4c.3-2.5 1.6-3.4 1.6-5.1 0-1.7.6-3.2 2.6-3.8Z" />
+  </svg>
+);
 
-/** Small peanut used as a separator in the running bands */
-export const Peanut = () => (
-  <svg className="rs-peanut-dot" viewBox="0 0 20 32" aria-hidden="true">
-    <path d="M10 1c5 0 8 3.4 8 7.6 0 2.8-2 4.3-2 7.4s2 4.6 2 7.4C18 27.6 15 31 10 31s-8-3.4-8-7.6c0-2.8 2-4.3 2-7.4S2 11.4 2 8.6C2 4.4 5 1 10 1Z" />
+export const Leaf = () => (
+  <svg className="rs-band-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.5 3.5C11 3.6 4.6 8.2 4.2 15.3c-.1 1.5.2 2.8.8 3.9L3 21.2l1.1 1.1 2-2c1.1.6 2.4.9 3.9.8 7.1-.4 11.7-6.8 10.5-17.6Z" />
+  </svg>
+);
+
+export const Puff = () => (
+  <svg className="rs-band-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3.2l1.6 1.4 2.1-.4.8 2 2 .8-.4 2.1L19.5 11l-1.4 1.6.4 2.1-2 .8-.8 2-2.1-.4L12 18.5l-1.6-1.4-2.1.4-.8-2-2-.8.4-2.1L4.5 11l1.4-1.6-.4-2.1 2-.8.8-2 2.1.4Z" />
   </svg>
 );
 
@@ -77,3 +102,21 @@ export const UserIcon = () => (
     <path d="M4 21a8 8 0 0 1 16 0" />
   </svg>
 );
+
+export const TruckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
+    <circle cx="7" cy="17.5" r="1.8" />
+    <circle cx="17" cy="17.5" r="1.8" />
+  </svg>
+);
+
+export const ShieldIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3Z" />
+    <path d="M8.5 12l2.5 2.5 4.5-5" />
+  </svg>
+);
+
+/** FSSAI vegetarian mark, as printed on the packs */
+export const VegMark = ({ label = "Vegetarian" }: { label?: string }) => <span className="rs-veg" role="img" aria-label={label} />;

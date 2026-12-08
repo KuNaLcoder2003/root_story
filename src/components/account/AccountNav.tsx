@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 
 const ITEMS = [
   { href: "/account", label: "Overview" },
@@ -21,7 +22,8 @@ export function AccountNav() {
           return (
             <li key={i.href}>
               <Link href={i.href} aria-current={current ? "page" : undefined}>
-                {i.label}
+                {current && <motion.span layoutId="rs-subnav-pill" className="rs-subnav-pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
+                <span>{i.label}</span>
               </Link>
             </li>
           );

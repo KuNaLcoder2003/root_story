@@ -112,7 +112,7 @@ export const productSchema = z.object({
   category: z.enum(CATEGORIES),
   status: z.enum(PRODUCT_STATUSES),
   tag: z.string().trim().max(40).default(""),
-  tone: z.enum(TONES).default("mustard"),
+  tone: z.enum(TONES).default("green"),
   note: z.string().trim().max(240).default(""),
   description: z.string().trim().max(4000).default(""),
   sizeLabel: z.string().trim().max(40).default(""),

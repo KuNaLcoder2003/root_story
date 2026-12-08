@@ -8,12 +8,13 @@ import { EASE, Magnetic } from "./motion";
 import { BagIcon, CloseIcon, Logo, UserIcon } from "./icons";
 import type { SessionUser } from "@/lib/types";
 import { useScrollLock, useStore } from "@/components/store";
+import { formatRupees } from "@/lib/money";
 
 const LINKS = [
   { label: "Shop", href: "/#shop" },
-  { label: "Boxes", href: "/#box" },
-  { label: "Our story", href: "/#jaipur" },
-  { label: "Learn", href: "/#learn" },
+  { label: "Build a box", href: "/#box" },
+  { label: "Nutrition", href: "/#back" },
+  { label: "Our story", href: "/#story" },
 ];
 
 /* ---------- Announcement bar: all three on desktop, rotating on phones ---------- */
@@ -21,17 +22,19 @@ const LINKS = [
 function AnnouncementBar() {
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
+  const { shippingRules } = useStore();
+  const offers = [`Free delivery above ${formatRupees(shippingRules.freeDeliveryFromPaise)}`, ...ANNOUNCEMENTS];
 
   useEffect(() => {
     if (reduce) return;
-    const t = window.setInterval(() => setI((n) => (n + 1) % ANNOUNCEMENTS.length), 3200);
+    const t = window.setInterval(() => setI((n) => (n + 1) % (ANNOUNCEMENTS.length + 1)), 3200);
     return () => window.clearInterval(t);
   }, [reduce]);
 
   return (
     <div className="rs-announce" role="region" aria-label="Offers">
       <ul className="rs-announce-all">
-        {ANNOUNCEMENTS.map((a) => (
+        {offers.map((a) => (
           <li key={a}>{a}</li>
         ))}
       </ul>
@@ -44,7 +47,7 @@ function AnnouncementBar() {
             exit={{ y: -14, opacity: 0 }}
             transition={{ duration: 0.35, ease: EASE }}
           >
-            {ANNOUNCEMENTS[i]}
+            {offers[i]}
           </motion.span>
         </AnimatePresence>
       </div>
@@ -59,7 +62,7 @@ function JholaButton() {
   return (
     <Magnetic className="rs-btn rs-jhola" onClick={openCart} ariaLabel={`Open your jhola, ${count} ${count === 1 ? "item" : "items"}`}>
       <BagIcon />
-      <span className="rs-jhola-label">JHOLA</span>
+      <span className="rs-jhola-label">Jhola</span>
       <span className="rs-jhola-count-wrap">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
@@ -113,7 +116,7 @@ function MobileMenu({ open, onClose, user }: { open: boolean; onClose: () => voi
           </div>
           <nav aria-label="Mobile">
             <ul>
-              {LINKS.map((l, i) => (
+              {[...LINKS, { label: "FAQ", href: "/#faq" }].map((l, i) => (
                 <li key={l.href} className="rs-mask">
                   <motion.a
                     href={l.href}

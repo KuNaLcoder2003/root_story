@@ -11,8 +11,10 @@ import {
   useTransform,
   useVelocity,
 } from "framer-motion";
-import { PROMISES } from "./content";
-import { Peanut } from "./icons";
+import { PROMISES_BACK, PROMISES_FRONT } from "./content";
+import { Bean, Leaf, Puff } from "./icons";
+
+const ICONS = [Bean, Leaf, Puff];
 
 /* Two crossing bands that run on their own, speed up and lean with scroll
    speed, and reverse when you scroll back up. */
@@ -22,7 +24,7 @@ const wrap = (min: number, max: number, v: number) => {
   return ((((v - min) % range) + range) % range) + min;
 };
 
-function Row({ baseVelocity, className }: { baseVelocity: number; className: string }) {
+function Row({ baseVelocity, className, items }: { baseVelocity: number; className: string; items: string[] }) {
   const reduce = useReducedMotion();
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
@@ -50,12 +52,15 @@ function Row({ baseVelocity, className }: { baseVelocity: number; className: str
       <motion.div className="rs-band-track" style={reduce ? undefined : { x, skewX: skew }}>
         {[0, 1, 2, 3].map((copy) => (
           <span className="rs-band-copy" key={copy}>
-            {PROMISES.map((p) => (
-              <span className="rs-band-item" key={p}>
-                {p}
-                <Peanut />
-              </span>
-            ))}
+            {items.map((p, i) => {
+              const Icon = ICONS[i % ICONS.length];
+              return (
+                <span className="rs-band-item" key={p}>
+                  {p}
+                  <Icon />
+                </span>
+              );
+            })}
           </span>
         ))}
       </motion.div>
@@ -67,13 +72,13 @@ export function PromiseBand() {
   return (
     <section className="rs-bands" aria-label="What goes into every pack">
       <ul className="rs-sr">
-        {PROMISES.map((p) => (
+        {[...PROMISES_FRONT.slice(0, 3), ...PROMISES_BACK].map((p) => (
           <li key={p}>{p}</li>
         ))}
       </ul>
       <div aria-hidden="true">
-        <Row baseVelocity={-2.2} className="rs-band-back" />
-        <Row baseVelocity={2.6} className="rs-band-front" />
+        <Row baseVelocity={-2.2} className="rs-band-back" items={PROMISES_BACK} />
+        <Row baseVelocity={2.6} className="rs-band-front" items={PROMISES_FRONT} />
       </div>
     </section>
   );

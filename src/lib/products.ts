@@ -70,19 +70,28 @@ export function demoCatalog(): Product[] {
 }
 
 export function sortProducts(products: Product[]): Product[] {
-  const order = ["creamy", "crunchy", "flavoured", "edamame", "chips", "box"];
+  const order: Category[] = ["edamame", "chips", "puffs", "box", "creamy", "crunchy", "flavoured"];
   return [...products].sort(
     (a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
   );
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {
+  edamame: "Roasted edamame",
+  chips: "Veggie chips",
+  puffs: "Millet puffs",
+  box: "Combos",
   creamy: "Creamy peanut butter",
   crunchy: "Crunchy peanut butter",
   flavoured: "Flavoured peanut butter",
-  edamame: "Roasted edamame",
-  chips: "Veggie chips",
-  box: "Boxes",
+};
+
+export const TONE_LABEL: Record<Tone, string> = {
+  green: "Lime (edamame)",
+  sage: "Sage (spinach)",
+  blue: "Blue (jowar)",
+  mustard: "Sun yellow (combos)",
+  rose: "Rose (old range)",
 };
 
 export const STATUS_LABEL: Record<ProductStatus, string> = {
@@ -93,5 +102,5 @@ export const STATUS_LABEL: Record<ProductStatus, string> = {
 };
 
 export function isSnack(category: Category): boolean {
-  return category === "edamame" || category === "chips";
+  return category === "edamame" || category === "chips" || category === "puffs";
 }

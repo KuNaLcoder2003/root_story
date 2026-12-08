@@ -1,9 +1,13 @@
 import Link from "next/link";
+import { Logo } from "@/components/landing/icons";
 
 export default function NotFound() {
   return (
-    <div className="rs-auth">
-      <div className="rs-auth-card" style={{ textAlign: "center" }}>
+    <div className="rs-auth rs-lost">
+      <Logo />
+      <div className="rs-auth-card rs-ticket" style={{ textAlign: "center" }}>
+        <div className="rs-card-stripes" aria-hidden="true" />
+        <img className="rs-lost-art" src="/images/mascots/edamame.webp" alt="The edamame mascot asking: hey, where have you bean?" />
         <h1 className="rs-h2">
           <span className="rs-h-line">Crumbs.</span>
           <span className="rs-h-line rs-accent">Not found.</span>

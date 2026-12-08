@@ -207,11 +207,13 @@ export function CountUp({ to, prefix = "", suffix = "", duration = 1.6 }: { to: 
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useReducedMotion();
-  const mv = useMotionValue(reduce ? to : 0);
+  // Starts at 0 on the server and the client alike, so hydration matches; reduced motion jumps straight to the end
+  const mv = useMotionValue(0);
   const text = useTransform(mv, (v) => `${prefix}${Math.round(v)}${suffix}`);
 
   useEffect(() => {
-    if (!inView || reduce) return;
+    if (reduce) return void mv.set(to);
+    if (!inView) return;
     const controls = animate(mv, to, { duration, ease: EASE });
     return () => controls.stop();
   }, [inView, reduce, to, duration, mv]);

@@ -45,7 +45,7 @@ export function TrackingTimeline({
         <p style={{ margin: "18px 0 0", fontWeight: 700 }}>
           {courier ? `${courier}: ` : "Tracking number: "}
           {trackingUrl ? (
-            <a href={trackingUrl} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>
+            <a href={trackingUrl} target="_blank" rel="noreferrer" className="rs-inline-link">
               {trackingNumber ?? "Track with courier"}
             </a>
           ) : (

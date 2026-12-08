@@ -13,7 +13,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
 update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000ad';
 
 insert into public.products (id, slug, name, category, status, price_paise, stock)
-values ('10000000-0000-0000-0000-000000000001', 'secret-draft', 'Secret Draft', 'creamy', 'draft', 30000, 5);
+values ('10000000-0000-0000-0000-000000000001', 'secret-draft', 'Secret Draft', 'chips', 'draft', 30000, 5),
+       ('10000000-0000-0000-0000-000000000002', 'next-flavour', 'Next Flavour', 'puffs', 'waitlist', 9900, 0);
 
 do $$ begin
   assert (select count(*) from public.profiles) = 3, 'signup trigger should create a profile per user';
@@ -33,20 +34,20 @@ end $$;
 
 do $$ begin
   insert into public.waitlist_entries (product_id, email)
-  select id, 'fan@example.com' from public.products where slug = 'chai-masala-crunch';
+  select id, 'fan@example.com' from public.products where slug = 'next-flavour';
   raise notice 'ok  anon can join a waitlist';
 end $$;
 
 do $$ begin
   begin
     insert into public.waitlist_entries (product_id, email)
-    select id, 'fan@example.com' from public.products where slug = 'classic-creamy';
+    select id, 'fan@example.com' from public.products where slug = 'edamame-beans-masala';
     raise exception 'FAIL: joined the waitlist of a live product';
   exception when insufficient_privilege then null;
   end;
   begin
     insert into public.waitlist_entries (product_id, email)
-    select id, 'fan@example.com' from public.products where slug = 'chai-masala-crunch';
+    select id, 'fan@example.com' from public.products where slug = 'next-flavour';
     raise exception 'FAIL: duplicate waitlist signup accepted';
   exception when unique_violation then null;
   end;
@@ -132,13 +133,13 @@ set role service_role;
 do $$
 declare v_order uuid; v_pid uuid;
 begin
-  select id into v_pid from public.products where slug = 'classic-creamy';
+  select id into v_pid from public.products where slug = 'edamame-beans-masala';
   insert into public.orders (id, user_id, customer_email, subtotal_paise, shipping_paise, total_paise, shipping_address, razorpay_order_id)
-  values ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'asha@example.com', 69800, 0, 69800,
+  values ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'asha@example.com', 29800, 0, 29800,
           '{"full_name":"Asha Sharma","city":"Jaipur","state":"Rajasthan","pincode":"302003"}', 'order_TEST1')
   returning id into v_order;
   insert into public.order_items (order_id, product_id, product_name, product_slug, unit_price_paise, quantity, line_total_paise)
-  values (v_order, v_pid, 'Classic Creamy', 'classic-creamy', 34900, 2, 69800);
+  values (v_order, v_pid, 'Edamame Beans', 'edamame-beans-masala', 14900, 2, 29800);
   insert into public.order_events (order_id, status, note) values (v_order, 'pending_payment', 'Order placed');
 
   insert into public.orders (id, user_id, customer_email, subtotal_paise, shipping_paise, total_paise, shipping_address, razorpay_order_id)
@@ -157,17 +158,17 @@ end $$;
 do $$
 declare v_stock_before int; v_stock_after int; v_inv text; v_order public.orders;
 begin
-  select stock into v_stock_before from public.products where slug = 'classic-creamy';
+  select stock into v_stock_before from public.products where slug = 'edamame-beans-masala';
   v_order := public.mark_order_paid('order_TEST1', 'pay_TEST1');
   assert v_order.status = 'paid', 'order marked paid';
   assert v_order.invoice_number like 'INV-%', 'invoice number assigned';
   v_inv := v_order.invoice_number;
-  select stock into v_stock_after from public.products where slug = 'classic-creamy';
+  select stock into v_stock_after from public.products where slug = 'edamame-beans-masala';
   assert v_stock_after = v_stock_before - 2, 'stock decremented once';
 
   v_order := public.mark_order_paid('order_TEST1', 'pay_TEST1'); -- webhook retry
   assert v_order.invoice_number = v_inv, 'second call keeps the same invoice';
-  assert (select stock from public.products where slug = 'classic-creamy') = v_stock_after, 'second call does not touch stock';
+  assert (select stock from public.products where slug = 'edamame-beans-masala') = v_stock_after, 'second call does not touch stock';
   assert (select count(*) from public.order_events where order_id = v_order.id and status = 'paid') = 1, 'one paid event';
 
   perform public.mark_order_payment_failed('order_TEST1', 'late failure');

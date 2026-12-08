@@ -30,12 +30,10 @@ export function OrderRows({ orders, hrefBase = "/account/orders" }: { orders: Or
               </div>
             </div>
             <StatusBadge status={o.status} />
-            <div style={{ textAlign: "right" }}>
-              <strong style={{ fontFamily: "var(--display)", fontWeight: 400, fontSize: 24 }}>{formatRupees(o.totalPaise)}</strong>
+            <div className="rs-order-total">
+              <strong>{formatRupees(o.totalPaise)}</strong>
               <p>
-                <Link href={`${hrefBase}/${o.id}`} style={{ color: "var(--accent)", fontWeight: 700 }}>
-                  View details
-                </Link>
+                <Link href={`${hrefBase}/${o.id}`}>View details</Link>
               </p>
             </div>
           </div>

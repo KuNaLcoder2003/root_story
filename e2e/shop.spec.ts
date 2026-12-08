@@ -13,50 +13,49 @@ test.beforeEach(async ({ page }) => {
 
 test("home page shows the hero and the shop", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Rooted in Jaipur");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Crunch more");
   await expect(page.locator("#shop .rs-card").first()).toBeVisible();
 });
 
 test("add to jhola, change quantity, see totals", async ({ page }) => {
   await page.goto("/");
   await page.locator("#shop").scrollIntoViewIfNeeded();
-  await page.getByRole("tab", { name: "Snacks: Edamame" }).click();
-  await page
-    .locator("#shop .rs-card", { hasText: "Jaipuri Masala Edamame" })
-    .getByRole("button", { name: /ADD TO JHOLA/ })
-    .click();
+  const card = page.locator("#shop .rs-card", { hasText: "Jowar Puffs" });
+  await card.scrollIntoViewIfNeeded();
+  await card.getByRole("button", { name: /ADD TO JHOLA/ }).click();
   await expect(page.getByRole("button", { name: "Open your jhola, 1 item" })).toBeVisible();
   // Wait until the jhola is saved before leaving the page
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("rs-jhola-v2") ?? "")).toContain("jaipuri-masala-edamame");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("rs-jhola-v2") ?? "")).toContain("jowar-puffs-desi-poppers");
 
   await page.goto("/jhola");
   const summary = page.getByRole("complementary", { name: "Order summary" });
   await expect(summary).toContainText("₹49"); // delivery under ₹399
-  await expect(summary).toContainText("₹98");
+  await expect(summary).toContainText("₹99");
   await page.getByRole("button", { name: /^One more/ }).click();
-  await expect(summary).toContainText("₹147");
+  await expect(summary).toContainText("₹198");
   await expect(page.getByText(/more for free delivery/)).toBeVisible();
 });
 
 test("jhola survives a reload", async ({ page }) => {
-  await page.goto("/products/classic-creamy");
+  await page.goto("/products/edamame-beans-masala");
   await page.locator(".rs-pdp").getByRole("button", { name: /ADD TO JHOLA/ }).click();
   await page.reload();
   await expect(page.getByRole("button", { name: "Open your jhola, 1 item" })).toBeVisible();
 });
 
 test("product page has back of pack and quantity", async ({ page }) => {
-  await page.goto("/products/sambhar-salted-edamame");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Sambhar Salted Edamame/i);
+  await page.goto("/products/spinach-chips-leaf-on-fire");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Spinach Chips/i);
   await expect(page.getByRole("heading", { name: "Back of the pack" })).toBeVisible();
   await page.getByRole("button", { name: "One more" }).click();
-  await expect(page.locator(".rs-pdp").getByRole("button", { name: /ADD TO JHOLA · ₹98/ })).toBeVisible();
+  await expect(page.locator(".rs-pdp").getByRole("button", { name: /ADD TO JHOLA · ₹238/ })).toBeVisible();
 });
 
-test("coming-soon products offer the waitlist, not checkout", async ({ page }) => {
-  await page.goto("/products/chai-masala-crunch");
-  await expect(page.getByRole("heading", { name: "Join the waitlist" })).toBeVisible();
-  await expect(page.locator(".rs-pdp").getByRole("button", { name: /ADD TO JHOLA/ })).toHaveCount(0);
+test("combos tab shows the starter box", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#shop").scrollIntoViewIfNeeded();
+  await page.getByRole("tab", { name: /Combos/ }).click();
+  await expect(page.locator("#shop .rs-card", { hasText: "Try All 3" })).toBeVisible();
 });
 
 test("private pages send you to log in", async ({ page }) => {

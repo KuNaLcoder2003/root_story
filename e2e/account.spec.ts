@@ -15,7 +15,7 @@ test("log in, add an address, reach payment", async ({ page }) => {
   await expect(page).toHaveURL(/\/account/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Namaste");
 
-  await page.goto("/products/sambhar-salted-edamame");
+  await page.goto("/products/edamame-beans-masala");
   await page.locator(".rs-pdp").getByRole("button", { name: /ADD TO JHOLA/ }).click();
   await page.goto("/checkout");
 

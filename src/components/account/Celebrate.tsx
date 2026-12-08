@@ -28,7 +28,7 @@ export function Celebrate({ orderNumber }: { orderNumber: string }) {
       </motion.span>
       <div>
         <h2>Order confirmed</h2>
-        <p>Thank you! {orderNumber} is paid and will leave our Jaipur kitchen within 24 hours.</p>
+        <p>Thank you! {orderNumber} is paid and will be packed and shipped within 24 hours.</p>
       </div>
     </motion.div>
   );

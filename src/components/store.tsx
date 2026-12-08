@@ -7,9 +7,12 @@ import { computeTotals, type ShippingRules, type Totals } from "@/lib/pricing";
 import type { Category, Product } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
-/* Page-wide client state: the jhola (cart), drawer, toast, and the    */
-/* landing page's active shop tab.                                     */
+/* Page-wide client state: the jhola (cart), drawer, toast, the        */
+/* landing page's shop tab, and the catalogue used for cross-sells.    */
 /* ------------------------------------------------------------------ */
+
+/** The landing-page shop shows single packs or combos (box products) */
+export type ShopTab = "snacks" | "combos";
 
 interface Toast {
   key: number;
@@ -24,20 +27,26 @@ interface Store {
   shippingRules: ShippingRules;
   ready: boolean;
   add: (product: Product, quantity?: number) => void;
+  /** Adds several products with one toast (the build-a-box builder) */
+  addMany: (items: { product: Product; quantity: number }[]) => void;
   setQty: (productId: string, qty: number) => void;
   clear: () => void;
   cartOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
 
-  tab: Category;
-  setTab: (c: Category) => void;
+  tab: ShopTab;
+  setTab: (t: ShopTab) => void;
   highlight: string | null;
   /** Show a product in the landing-page shop (navigates home if needed) */
   showProduct: (p: { slug: string; category: Category }) => void;
 
   toast: Toast | null;
   notify: (text: string, tone?: Toast["tone"]) => void;
+
+  /** Live products the shop pages hand over, for "add this too" suggestions */
+  catalog: Product[];
+  setCatalog: (products: Product[]) => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -50,17 +59,18 @@ function prefersReducedMotion(): boolean {
 export function StoreProvider({
   children,
   shippingRules,
-  initialTab = "creamy",
+  initialTab = "snacks",
 }: {
   children: ReactNode;
   shippingRules: ShippingRules;
-  initialTab?: Category;
+  initialTab?: ShopTab;
 }) {
   const router = useRouter();
   const [lines, setLines] = useState<CartState>([]);
   const [ready, setReady] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [tab, setTab] = useState<Category>(initialTab);
+  const [tab, setTab] = useState<ShopTab>(initialTab);
+  const [catalog, setCatalog] = useState<Product[]>([]);
   const [highlight, setHighlight] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -120,26 +130,34 @@ export function StoreProvider({
     [notify],
   );
 
+  const addMany = useCallback(
+    (items: { product: Product; quantity: number }[]) => {
+      const live = items.filter((i) => i.product.status === "live" && i.quantity > 0);
+      if (live.length === 0) return;
+      setLines((l) => live.reduce((cart, i) => addLine(cart, lineFromProduct(i.product, i.quantity)), l));
+      const packs = live.reduce((n, i) => n + i.quantity, 0);
+      notify(`${packs} ${packs === 1 ? "pack" : "packs"} added to your jhola`);
+    },
+    [notify],
+  );
+
   const setQty = useCallback((productId: string, qty: number) => setLines((l) => setQuantity(l, productId, qty)), []);
   const clear = useCallback(() => setLines([]), []);
 
   const showProduct = useCallback(
     (p: { slug: string; category: Category }) => {
-      if (p.category === "box") {
-        if (window.location.pathname === "/") {
-          document.getElementById("box")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
-        } else router.push("/#box");
-        return;
-      }
+      const target: ShopTab = p.category === "box" ? "combos" : "snacks";
       if (window.location.pathname !== "/") {
-        router.push(`/?tab=${p.category}&p=${p.slug}#shop`);
+        router.push(`/?tab=${target}&p=${encodeURIComponent(p.slug)}#shop`);
         return;
       }
-      setTab(p.category);
+      setTab(target);
       setHighlight(p.slug);
       window.clearTimeout(highlightTimer.current);
       highlightTimer.current = window.setTimeout(() => setHighlight(null), 2600);
-      document.getElementById("shop")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      // Straight to the card when it's already on screen; otherwise to the shop
+      const card = document.querySelector(`[data-card="${p.slug}"]`) ?? document.getElementById("shop");
+      card?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: card.id === "shop" ? "start" : "center" });
     },
     [router],
   );
@@ -164,6 +182,7 @@ export function StoreProvider({
     shippingRules,
     ready,
     add,
+    addMany,
     setQty,
     clear,
     cartOpen,
@@ -175,6 +194,8 @@ export function StoreProvider({
     showProduct,
     toast,
     notify,
+    catalog,
+    setCatalog,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
@@ -197,4 +218,11 @@ export function useScrollLock(locked: boolean) {
       root.style.overflow = prev;
     };
   }, [locked]);
+}
+
+/** Hands the shop's live products to the store, for "add this too" suggestions in the jhola */
+export function CatalogBridge({ products }: { products: Product[] }) {
+  const { setCatalog } = useStore();
+  useEffect(() => setCatalog(products), [products, setCatalog]);
+  return null;
 }

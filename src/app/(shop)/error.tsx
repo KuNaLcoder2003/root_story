@@ -8,8 +8,10 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     console.error(error);
   }, [error]);
   return (
-    <div className="rs-auth">
-      <div className="rs-auth-card" style={{ textAlign: "center" }}>
+    <div className="rs-auth rs-lost">
+      <div className="rs-auth-card rs-ticket" style={{ textAlign: "center" }}>
+        <div className="rs-card-stripes" aria-hidden="true" />
+        <img className="rs-lost-art" src="/images/mascots/spinach.webp" alt="" />
         <h1 className="rs-h2">
           <span className="rs-h-line">Something</span>
           <span className="rs-h-line rs-accent">went wrong</span>

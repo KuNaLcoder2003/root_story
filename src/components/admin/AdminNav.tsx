@@ -29,14 +29,14 @@ export function AdminNav({ counts, email }: { counts: { toPack: number; waiting:
       </nav>
       <div className="rs-admin-side-foot">
         {counts.attention > 0 && (
-          <Link href="/admin/orders?status=attention" style={{ color: "#f4a3bf" }}>
+          <Link href="/admin/orders?status=attention" className="rs-admin-attention">
             {counts.attention} need attention
           </Link>
         )}
         <Link href="/">View shop</Link>
         <span>{email}</span>
         <form action="/auth/signout" method="post">
-          <button type="submit" className="rs-text-btn" style={{ color: "var(--page)" }}>
+          <button type="submit" className="rs-text-btn rs-text-btn-light">
             Log out
           </button>
         </form>

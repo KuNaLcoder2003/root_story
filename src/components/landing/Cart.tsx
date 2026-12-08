@@ -4,9 +4,11 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { EASE } from "./motion";
-import { Arrow, Check, CloseIcon } from "./icons";
+import { PACKS, TRIO_SLUG } from "./content";
+import { Arrow, Check, CloseIcon, ShieldIcon, TruckIcon } from "./icons";
 import { useScrollLock, useStore } from "@/components/store";
 import { formatRupees } from "@/lib/money";
+import { isSnack } from "@/lib/products";
 
 /* ---------- Free-delivery meter (shared by the drawer and the jhola page) ---------- */
 
@@ -71,13 +73,56 @@ export function CartLineRow({ id }: { id: string }) {
   );
 }
 
+/* ---------- "Add this too": snacks not in the jhola yet ---------- */
+
+export function CrossSell({ max = 1, title }: { max?: number; title?: string }) {
+  const { catalog, lines, totals, add } = useStore();
+  const inJhola = new Set(lines.map((l) => l.productId));
+  const picks = catalog.filter((p) => isSnack(p.category) && p.status === "live" && p.stock > 0 && !inJhola.has(p.id)).slice(0, max);
+  if (lines.length === 0 || picks.length === 0) return null;
+  return (
+    <div className="rs-cross">
+      {title && <p className="rs-cross-title">{title}</p>}
+      <ul>
+        <AnimatePresence initial={false}>
+          {picks.map((p) => (
+            <motion.li
+              key={p.id}
+              className={`rs-cross-item rs-tone-${p.tone}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.35, ease: EASE }}
+            >
+              <span className="rs-cart-line-img">{p.images[0] && <img src={p.images[0].url} alt="" />}</span>
+              <p>
+                <b>
+                  Add {PACKS[p.slug]?.short ?? p.name}
+                  {p.tag ? ` · ${p.tag}` : ""}?
+                </b>
+                {totals.remainingForFreePaise > 0
+                  ? `Gets you ${formatRupees(Math.min(p.pricePaise, totals.remainingForFreePaise))} closer to free delivery.`
+                  : PACKS[p.slug]?.claims[0] ?? p.note}
+              </p>
+              <button type="button" className="rs-btn rs-btn-sm" onClick={() => add(p)} aria-label={`Add ${p.name} to your jhola`}>
+                + {formatRupees(p.pricePaise)}
+              </button>
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </ul>
+    </div>
+  );
+}
+
 /* ---------- Slide-in jhola ---------- */
 
 export function CartDrawer() {
-  const { lines, totals, cartOpen, closeCart, count } = useStore();
+  const { lines, totals, cartOpen, closeCart, count, catalog, add } = useStore();
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   useScrollLock(cartOpen);
+  const starter = catalog.find((p) => p.slug === TRIO_SLUG && p.status === "live" && p.stock > 0);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -119,10 +164,17 @@ export function CartDrawer() {
 
             {lines.length === 0 ? (
               <div className="rs-drawer-empty">
-                <p>Your jhola is empty. Start with the First Crunch Box: one of every snack for ₹199.</p>
-                <Link className="rs-link" href="/#box" onClick={closeCart}>
-                  SEE THE BOX <Arrow />
-                </Link>
+                <img src={PACKS["spinach-chips-leaf-on-fire"].mascot} alt="" />
+                <p>Don&apos;t leave your jhola hanging. Start with one of each flavour.</p>
+                {starter ? (
+                  <button type="button" className="rs-btn" onClick={() => add(starter)}>
+                    ADD TRY ALL 3 · {formatRupees(starter.pricePaise)}
+                  </button>
+                ) : (
+                  <Link className="rs-btn" href="/#shop" onClick={closeCart}>
+                    SHOP THE SNACKS
+                  </Link>
+                )}
               </div>
             ) : (
               <ul className="rs-lines">
@@ -134,18 +186,28 @@ export function CartDrawer() {
               </ul>
             )}
 
+            <CrossSell />
+
             <div className="rs-drawer-foot">
               <div className="rs-subtotal">
                 <span>Subtotal</span>
                 <strong>{formatRupees(totals.subtotalPaise)}</strong>
               </div>
+              <p className="rs-trust">
+                <span>
+                  <ShieldIcon /> Secure UPI &amp; card payments
+                </span>
+                <span>
+                  <TruckIcon /> Ships in 24 hours
+                </span>
+              </p>
               <div className="rs-drawer-actions">
                 <Link href="/jhola" className="rs-btn rs-btn-ghost" onClick={closeCart}>
                   VIEW JHOLA
                 </Link>
                 {lines.length > 0 ? (
                   <Link href="/checkout" className="rs-btn" onClick={closeCart}>
-                    CHECKOUT
+                    CHECKOUT <Arrow />
                   </Link>
                 ) : (
                   <button type="button" className="rs-btn" disabled>

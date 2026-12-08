@@ -3,28 +3,40 @@
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
 import { useStore } from "@/components/store";
-import { CartLineRow, DeliveryMeter } from "@/components/landing/Cart";
+import { CartLineRow, CrossSell, DeliveryMeter } from "@/components/landing/Cart";
 import { EmptyState, PageHead } from "@/components/ui";
-import { Arrow } from "@/components/landing/icons";
+import { Arrow, ShieldIcon, TruckIcon } from "@/components/landing/icons";
+import { TRIO_SLUG } from "@/components/landing/content";
 import { formatRupees } from "@/lib/money";
 
 export function JholaPage() {
-  const { lines, totals, ready, clear } = useStore();
+  const { lines, totals, ready, clear, catalog, add } = useStore();
+  const starter = catalog.find((p) => p.slug === TRIO_SLUG && p.status === "live" && p.stock > 0);
 
   return (
     <div className="rs-page">
-      <PageHead lines={["Your", "jhola"]} lead={ready && lines.length > 0 ? `${totals.itemCount} ${totals.itemCount === 1 ? "item" : "items"}, ready when you are.` : undefined} />
+      <PageHead
+        kicker="Your bag"
+        lines={["Your", "jhola."]}
+        lead={ready && lines.length > 0 ? `${totals.itemCount} ${totals.itemCount === 1 ? "item" : "items"}, ready when you are.` : undefined}
+      />
 
       {!ready ? null : lines.length === 0 ? (
-        <EmptyState title="Your jhola is empty">
-          <p>Start with the First Crunch Box: one of every snack for ₹199, with free delivery.</p>
+        <EmptyState title="Your jhola is empty" art="/images/mascots/spinach.webp">
+          <p>Don&apos;t leave it hanging. Start with one of each flavour, or pick your favourite.</p>
           <div className="rs-form-actions" style={{ justifyContent: "center" }}>
             <Link className="rs-btn" href="/#shop">
-              SHOP THE GANG
+              SHOP THE SNACKS
             </Link>
-            <Link className="rs-btn rs-btn-ghost" href="/#box">
-              SEE THE BOX
-            </Link>
+            {starter ? (
+              <button type="button" className="rs-btn rs-btn-ghost" onClick={() => add(starter)}>
+                TRY ALL 3 · {formatRupees(starter.pricePaise)}
+              </button>
+            ) : (
+              <Link className="rs-btn rs-btn-ghost" href="/#box">
+                BUILD A BOX
+              </Link>
+            )}
           </div>
         </EmptyState>
       ) : (
@@ -37,6 +49,7 @@ export function JholaPage() {
                 ))}
               </AnimatePresence>
             </ul>
+            <CrossSell max={2} title="Pairs well with your jhola" />
             <div className="rs-form-actions" style={{ marginTop: 16, justifyContent: "space-between" }}>
               <Link href="/#shop" className="rs-link">
                 KEEP SHOPPING <Arrow />
@@ -65,8 +78,16 @@ export function JholaPage() {
               </div>
             </dl>
             <Link href="/checkout" className="rs-btn" style={{ marginTop: 16 }}>
-              CHECKOUT
+              CHECKOUT <Arrow />
             </Link>
+            <ul className="rs-trust">
+              <li>
+                <ShieldIcon /> Secure payments
+              </li>
+              <li>
+                <TruckIcon /> Ships in 24 hours
+              </li>
+            </ul>
             <p className="rs-pay-note">Prices include GST. Pay by UPI, card, netbanking or wallet.</p>
           </aside>
         </div>

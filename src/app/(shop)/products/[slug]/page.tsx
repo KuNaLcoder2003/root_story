@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/landing/ProductCard";
 import { getSessionUser } from "@/lib/auth";
 import { getProductBySlug, getShopProducts } from "@/lib/data/catalog";
 import { getPublicEnv } from "@/lib/env";
-import { CATEGORY_LABEL } from "@/lib/products";
+import { CATEGORY_LABEL, isSnack } from "@/lib/products";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const product = await getProductBySlug((await params).slug);
@@ -23,7 +23,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const [product, all, user] = await Promise.all([getProductBySlug(slug), getShopProducts(), getSessionUser()]);
   if (!product) notFound();
 
-  const related = all.filter((p) => p.id !== product.id && p.category !== "box" && (p.category === product.category || all.length < 6)).slice(0, 3);
+  // The rest of the range, snacks before the starter box
+  const related = all
+    .filter((p) => p.id !== product.id && p.status === "live" && (isSnack(p.category) || p.category === "box"))
+    .slice(0, 3);
   const site = getPublicEnv().siteUrl;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -51,7 +54,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <Link href="/">Home</Link>
         </li>
         <li>
-          <Link href={`/?tab=${product.category}#shop`}>{CATEGORY_LABEL[product.category]}</Link>
+          <Link href={`/?tab=${product.category === "box" ? "combos" : "snacks"}#shop`}>{CATEGORY_LABEL[product.category]}</Link>
         </li>
         <li aria-current="page">{product.name}</li>
       </ol>
@@ -59,9 +62,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {related.length > 0 && (
         <section className="rs-related" aria-labelledby="related-title">
-          <h2 id="related-title" className="rs-h2" style={{ marginBottom: 32 }}>
+          <p className="rs-kicker">The rest of the gang</p>
+          <h2 id="related-title" className="rs-h2">
             <span className="rs-h-line">You might</span>
-            <span className="rs-h-line rs-accent">also like</span>
+            <span className="rs-h-line rs-accent">also like.</span>
           </h2>
           <div className="rs-grid">
             {related.map((p) => (

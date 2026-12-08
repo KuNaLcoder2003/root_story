@@ -54,10 +54,10 @@ export default async function AccountHome({ searchParams }: { searchParams: Prom
       <section className="rs-sheet">
         <h2>Recent orders</h2>
         {orders.length === 0 ? (
-          <EmptyState title="No orders yet">
+          <EmptyState title="No orders yet" art="/images/mascots/edamame.webp">
             <p>Your first jhola is waiting.</p>
             <Link className="rs-btn" href="/#shop">
-              SHOP THE GANG
+              SHOP THE SNACKS
             </Link>
           </EmptyState>
         ) : (

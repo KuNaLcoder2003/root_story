@@ -57,8 +57,9 @@ function DropSignup() {
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.9, ease: EASE }}
     >
-      <SectionHeading as="h3" className="rs-h3" lines={["Get the next", "flavour first"]} />
-      <p className="rs-lead">New flavours drop in small numbered batches. Subscribers get one hour of early access.</p>
+      <div className="rs-drop-ticket rs-ticket">
+      <SectionHeading as="h3" className="rs-h3" lines={["Get the next", "flavour first."]} />
+      <p className="rs-lead">New flavours drop in small batches. Subscribers get one hour of early access.</p>
 
       <AnimatePresence mode="wait" initial={false}>
         {done ? (
@@ -113,6 +114,7 @@ function DropSignup() {
           </motion.form>
         )}
       </AnimatePresence>
+      </div>
     </motion.div>
   );
 }
@@ -156,7 +158,8 @@ function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <div className="rs-faq" id="faq">
-      <SectionHeading as="h2" lines={["Quick", "answers"]} />
+      <p className="rs-kicker">Before your first bite</p>
+      <SectionHeading as="h2" lines={["Quick", "answers."]} />
       <ul>
         {FAQS.map((f, i) => (
           <FaqItem key={f.q} q={f.q} a={f.a} index={i} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
