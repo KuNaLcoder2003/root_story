@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MOODS } from "./content";
 import { formatRupees } from "@/lib/money";
+import { packLabel } from "@/lib/products";
 import type { Product } from "@/lib/types";
 import { EASE, Reveal, SectionHeading } from "./motion";
 import { Arrow, Check } from "./icons";
@@ -79,7 +80,10 @@ export function Moods({ products }: { products: Product[] }) {
                     </h3>
                     <p className="rs-mood-why">{mood.why}</p>
                     <div className="rs-mood-actions">
-                      <span className="rs-price">{formatRupees(item.pricePaise)}</span>
+                      <span className="rs-price">
+                        {formatRupees(item.pricePaise)}
+                        <small>for {packLabel(item)}</small>
+                      </span>
                       {item.status === "live" && item.stock > 0 && (
                         <button type="button" className={`rs-btn rs-btn-sm rs-add${added ? " is-added" : ""}`} onClick={() => addItem(item)}>
                           <AnimatePresence mode="wait" initial={false}>

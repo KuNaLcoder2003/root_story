@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type Variants } from "framer-motion";
-import { COMPARISON, NUTRIENTS, packFor, SERVING } from "./content";
+import { COMPARISON, flavourSlug, LABEL_SLUG, NUTRIENTS, packFor, SERVING } from "./content";
 import { EASE, Reveal, SectionHeading } from "./motion";
 import { Arrow, Check, FlipIcon } from "./icons";
 import { WaveBottom, WaveTop } from "./Waves";
 import { useStore } from "@/components/store";
 import { formatRupees } from "@/lib/money";
+import { packLabel } from "@/lib/products";
 import type { Product } from "@/lib/types";
 
 /* "Flip us. We dare you." — flip the real pack, read the panel in plain
-   English, then a typical chip's label gets struck through beside ours. */
+   English, then a typical chip's label gets struck through beside ours.
+   The section takes on the colour of the pack that's showing. */
 
 const list: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.14, delayChildren: 0.2 } } };
 const row: Variants = {
@@ -47,7 +49,7 @@ export function BackOfPack({ products }: { products: Product[] }) {
   const initial = reduce ? false : "hidden";
   const { add } = useStore();
   const labelled = products.filter((p) => packFor(p.slug));
-  const [slug, setSlug] = useState(labelled[0]?.slug ?? "");
+  const [slug, setSlug] = useState(() => (labelled.find((p) => flavourSlug(p.slug) === LABEL_SLUG) ?? labelled[0])?.slug ?? "");
   const [perServe, setPerServe] = useState(true);
   const [flipped, setFlipped] = useState(false);
   const [added, setAdded] = useState(false);
@@ -94,26 +96,36 @@ export function BackOfPack({ products }: { products: Product[] }) {
                 ))}
               </div>
 
-              <button
-                type="button"
-                className="rs-flipper"
-                onClick={() => back && setFlipped((f) => !f)}
-                aria-pressed={flipped}
-                aria-label={back ? `Flip the ${product.name} pack to read the ${flipped ? "front" : "back"}` : `${product.name} pack`}
-              >
-                <motion.span
-                  className="rs-flipper-inner"
-                  animate={{ rotateY: flipped && back ? 180 : 0 }}
-                  transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 90, damping: 15, mass: 1 }}
-                >
-                  <span className="rs-flipper-side">{front && <img className="rs-pack-shot" src={front.url} alt={front.alt} />}</span>
-                  {back && (
-                    <span className="rs-flipper-side rs-flipper-back">
-                      <img className="rs-pack-shot" src={back.url} alt={back.alt} />
+              <div className="rs-label-stage">
+                {canBuy && (
+                  <div className="rs-sticker rs-sticker-price" aria-hidden="true">
+                    <span>
+                      <b>{formatRupees(product.pricePaise)}</b>
+                      <small>{packLabel(product)}</small>
                     </span>
-                  )}
-                </motion.span>
-              </button>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="rs-flipper"
+                  onClick={() => back && setFlipped((f) => !f)}
+                  aria-pressed={flipped}
+                  aria-label={back ? `Flip the ${product.name} pack to read the ${flipped ? "front" : "back"}` : `${product.name} pack`}
+                >
+                  <motion.span
+                    className="rs-flipper-inner"
+                    animate={{ rotateY: flipped && back ? 180 : 0 }}
+                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 90, damping: 15, mass: 1 }}
+                  >
+                    <span className="rs-flipper-side">{front && <img className="rs-pack-shot" src={front.url} alt={front.alt} />}</span>
+                    {back && (
+                      <span className="rs-flipper-side rs-flipper-back">
+                        <img className="rs-pack-shot" src={back.url} alt={back.alt} />
+                      </span>
+                    )}
+                  </motion.span>
+                </button>
+              </div>
               {back && (
                 <p className="rs-flip-hint">
                   <FlipIcon /> Tap the pack to flip it
@@ -185,6 +197,7 @@ export function BackOfPack({ products }: { products: Product[] }) {
                     <span className="rs-price">
                       {formatRupees(product.pricePaise)}
                       {product.compareAtPaise && product.compareAtPaise > product.pricePaise && <s>{formatRupees(product.compareAtPaise)}</s>}
+                      <small>for {packLabel(product)}</small>
                     </span>
                   </div>
                 )}

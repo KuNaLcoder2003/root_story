@@ -123,7 +123,7 @@ export function Shop({ families, initialTab, focusSlug }: { families: ProductFam
               <motion.a href="#box" className="rs-card rs-build-card" variants={cardVariants}>
                 <span className="rs-kicker">Your mix</span>
                 <span className="rs-build-card-title">Build your own box</span>
-                <span className="rs-build-card-copy">Any two packs, one of each flavour, or up to four of one.</span>
+                <span className="rs-build-card-copy">Any flavours, as many packs as you like, at the lowest price.</span>
                 <span className="rs-link">
                   START BUILDING <Arrow />
                 </span>

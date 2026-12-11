@@ -583,14 +583,22 @@ body { margin: 0; background: #f3ebdc; }
 .rs-protein .rs-fine { --fine: #2c4a12; }
 
 /* ================================================================== */
-/* Back of the pack (sage field)                                       */
+/* Back of the pack (the field takes the colour of the pack showing)   */
 /* ================================================================== */
 
 .rs-label-sec {
   position: relative; margin-top: clamp(64px, 8vw, 110px); padding: clamp(96px, 10vw, 136px) 0;
-  background: var(--sage); color: #fff;
+  background: var(--fl, var(--sage)); color: #fff; transition: background-color 0.6s var(--ease);
   --h-color: #fff; --accent: var(--sun); --lead: rgba(255, 255, 255, 0.92); --kicker: rgba(255, 255, 255, 0.85); --link: #fff;
 }
+/* Lime is light, so Edamame gets dark ink */
+.rs-label-sec.rs-tone-green { color: var(--forest); --h-color: var(--forest); --accent: var(--lime-deep); --lead: #2c4a12; --kicker: #2c4a12; --link: var(--forest); }
+.rs-label-sec.rs-tone-green .rs-label-pills { background: rgba(23, 61, 6, 0.12); --tab-fg: var(--forest); --tab-active: var(--forest); --tab-active-fg: var(--cream); }
+.rs-label-sec.rs-tone-green .rs-compare-them { background: rgba(23, 61, 6, 0.1); color: #2c4a12; }
+.rs-label-sec.rs-tone-green .rs-compare-them dl > div { border-color: rgba(23, 61, 6, 0.18); }
+.rs-label-stage { position: relative; width: min(100%, 340px); }
+.rs-label-stage .rs-flipper { width: 100%; }
+.rs-label-stage .rs-sticker-price { top: 6%; right: -14%; }
 .rs-label-inner { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
 .rs-label-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .rs-label-pack { display: grid; justify-items: center; gap: 18px; }
@@ -655,11 +663,12 @@ body { margin: 0; background: #f3ebdc; }
 .rs-crate-head .rs-lockup { font-size: 0; }
 .rs-crate-head .rs-lockup-the { font-size: 10px; }
 .rs-crate-head .rs-lockup-word { font-size: 18px; }
-.rs-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.rs-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
 .rs-slot { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; border: 2px dashed rgba(23, 61, 6, 0.25); }
 .rs-slot.is-filled { border-style: solid; border-color: transparent; background: rgba(23, 61, 6, 0.05); }
 .rs-slot .rs-pack-shot { position: absolute; inset: 9%; width: 82%; height: 82%; max-width: none; max-height: none; filter: drop-shadow(0 10px 10px rgba(10, 30, 0, 0.28)); }
 .rs-slot-plus { position: absolute; inset: 0; display: grid; place-items: center; font: 600 22px var(--label); color: rgba(23, 61, 6, 0.35); }
+.rs-more-chip { position: absolute; right: 14px; top: -14px; padding: 4px 10px; border-radius: 999px; background: var(--sun); color: var(--forest); font: 700 15px var(--label); }
 .rs-box-copy .rs-h2 { font-size: clamp(42px, 5vw, 72px); }
 .rs-box-copy .rs-lead { margin-top: 18px; }
 .rs-box-rows { display: grid; gap: 10px; margin: 26px 0 0; padding: 0; list-style: none; }
@@ -693,7 +702,17 @@ body { margin: 0; background: #f3ebdc; }
   background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 12px, transparent 12px 24px), var(--fl, var(--lime));
 }
 .rs-soon-media .rs-pack-shot { max-height: 100%; rotate: -4deg; }
-.rs-soon-mystery { font: 900 120px/1 var(--display); color: var(--fl-on, var(--forest)); opacity: 0.55; }
+/* Blank pack for products without a photo yet: candy stripes, a label ticket, a cream wave */
+.rs-soon-pack {
+  position: relative; display: grid; place-items: center; width: 52%; height: 100%; padding: 22% 10% 26%; rotate: -4deg; border-radius: 8px;
+  background: repeating-linear-gradient(90deg, var(--cream) 0 9px, transparent 9px 18px) 0 0 / 100% 14% no-repeat,
+    radial-gradient(120% 34% at 50% 100%, var(--cream) 98%, transparent 100%) 0 100% / 100% 40% no-repeat, var(--fl-deep, var(--forest));
+  box-shadow: 0 22px 26px -14px rgba(10, 30, 0, 0.45);
+}
+.rs-soon-pack-label { display: grid; gap: 4px; width: 100%; padding: 10px 8px; border: 1.5px dashed rgba(23, 61, 6, 0.35); background: var(--cream); color: var(--forest); text-align: center; }
+.rs-soon-pack-label small { font: 700 9px var(--label); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+.rs-soon-pack-label b { font: 900 clamp(15px, 1.6vw, 19px)/1 var(--display); font-stretch: 86%; }
+.rs-soon-pack-label i { font: 700 11px var(--label); font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fl-deep, var(--forest)); }
 .rs-soon-stamp {
   position: absolute; top: 14px; right: 14px; z-index: 1; padding: 6px 12px 5px; border-radius: 8px; rotate: 4deg;
   background: var(--sun); color: var(--forest); font: 700 14px/1 var(--label); letter-spacing: 0.1em; text-transform: uppercase;
@@ -964,10 +983,14 @@ main:has(.rs-final) + .rs-footer { margin-top: 0; }
   .rs-mood-pill { min-height: 42px; padding: 0 14px; font-size: 15px; }
   .rs-compare { grid-template-columns: 1fr; }
   .rs-flipper { width: min(72%, 270px); }
+  .rs-label-stage { width: min(72%, 270px); }
+  .rs-label-stage .rs-sticker-price { right: -22%; }
   .rs-box { border-radius: 36px; }
   .rs-protein { border-radius: 28px; }
   .rs-footer-grid { grid-template-columns: 1fr 1fr; }
   .rs-sticky-buy { display: flex; }
+  /* Keep scrolled-to and focused content clear of the sticky bar */
+  html { scroll-padding-bottom: 96px; }
   .rs-toast-region { bottom: 88px; }
   .rs-post { width: 250px; }
   .rs-faq-answer p { padding-right: 0; }

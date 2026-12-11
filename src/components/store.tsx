@@ -27,6 +27,8 @@ interface Store {
   shippingRules: ShippingRules;
   ready: boolean;
   add: (product: Product, quantity?: number) => void;
+  /** Adds several products with one toast (the build-a-box builder) */
+  addMany: (items: { product: Product; quantity: number }[], message: string) => void;
   setQty: (productId: string, qty: number) => void;
   clear: () => void;
   cartOpen: boolean;
@@ -128,6 +130,16 @@ export function StoreProvider({
     [notify],
   );
 
+  const addMany = useCallback(
+    (items: { product: Product; quantity: number }[], message: string) => {
+      const live = items.filter((i) => i.product.status === "live" && i.quantity > 0);
+      if (live.length === 0) return;
+      setLines((l) => live.reduce((cart, i) => addLine(cart, lineFromProduct(i.product, i.quantity)), l));
+      notify(message);
+    },
+    [notify],
+  );
+
   const setQty = useCallback((productId: string, qty: number) => setLines((l) => setQuantity(l, productId, qty)), []);
   const clear = useCallback(() => setLines([]), []);
 
@@ -169,6 +181,7 @@ export function StoreProvider({
     shippingRules,
     ready,
     add,
+    addMany,
     setQty,
     clear,
     cartOpen,

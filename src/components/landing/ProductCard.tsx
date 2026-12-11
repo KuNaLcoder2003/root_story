@@ -15,7 +15,7 @@ import {
 import Link from "next/link";
 import { NUTRIENTS, packFor } from "./content";
 import { formatRupees } from "@/lib/money";
-import { CATEGORY_LABEL, perPackPaise } from "@/lib/products";
+import { CATEGORY_LABEL, priceNote } from "@/lib/products";
 import type { Product } from "@/lib/types";
 import { EASE } from "./motion";
 import { Arrow, Check, FlipIcon, Star } from "./icons";
@@ -188,7 +188,7 @@ export function ProductCard({ product: lead, options = [lead] }: { product: Prod
                 {formatRupees(product.pricePaise)}
                 {compareAt && <s>{formatRupees(compareAt)}</s>}
                 <small>
-                  {options.length > 1 ? `${formatRupees(perPackPaise(product))} a pack` : product.sizeLabel}
+                  {priceNote(product)}
                   {canBuy && freeDelivery ? " · ships free" : ""}
                 </small>
               </p>

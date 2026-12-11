@@ -26,22 +26,23 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // One listing per flavour (its Pack of 2 / 3 / 4 options) and one per combo
   const onSale = groupFamilies(products.filter((x) => x.status === "live"));
   const saleKeys = new Set(onSale.map((f) => f.key));
-  const comingSoon = groupFamilies(products.filter((x) => x.status === "waitlist"))
+  // Anything marked Coming soon, peanut butter included, in the admin's sort order
+  const comingSoon = groupFamilies(all.filter((x) => x.status === "waitlist"))
     .filter((f) => !saleKeys.has(f.key))
-    .map((f) => f.lead);
+    .map((f) => f.lead)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
   const flavours = groupFamilies(snacks).map((f) => f.lead);
   const snackFamilies = onSale.filter((f) => isSnack(f.lead.category));
   const liveFlavours = snackFamilies.map((f) => f.lead).filter(isBuyable);
   const combos = onSale.filter((f) => f.lead.category === "box").map((f) => f.lead);
   const starter = combos.find((x) => x.slug === TRIO_SLUG && isBuyable(x)) ?? combos.find(isBuyable) ?? null;
   const proteinPick = snacks.find((x) => x.slug === PROTEIN_SLUG);
-  const buyableSnacks = snacks.filter(isBuyable);
-  const fromPaise = buyableSnacks.length ? Math.min(...buyableSnacks.map((x) => x.pricePaise)) : null;
+  const cheapest = snacks.filter(isBuyable).reduce<(typeof snacks)[number] | null>((low, x) => (!low || x.pricePaise < low.pricePaise ? x : low), null);
   const initialTab: ShopTab | undefined = tab === "combos" || tab === "box" ? "combos" : tab ? "snacks" : undefined;
 
   return (
     <>
-      <Hero packs={liveFlavours.length ? liveFlavours : flavours} starter={starter} fromPaise={fromPaise} />
+      <Hero packs={liveFlavours.length ? liveFlavours : flavours} starter={starter} cheapest={cheapest} />
       <PromiseBand />
       <Shop families={onSale} initialTab={initialTab} focusSlug={p} />
       <Moods products={products} />

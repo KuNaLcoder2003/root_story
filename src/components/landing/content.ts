@@ -8,6 +8,8 @@
 export const TRIO_SLUG = "try-all-3";
 /** The product behind the "42g. Next question." section */
 export const PROTEIN_SLUG = "edamame-beans-masala";
+/** The pack the "Flip us." back-of-pack section opens on */
+export const LABEL_SLUG = "jowar-puffs-desi-poppers";
 
 /** Offer bar; the free-delivery line is added from the shipping settings */
 export const ANNOUNCEMENTS = ["No maida. No palm oil.", "Ships in 24 hours"];

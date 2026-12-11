@@ -36,14 +36,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     image: product.images.map((i) => (i.url.startsWith("/") ? site + i.url : i.url)),
     sku: product.slug,
     brand: { "@type": "Brand", name: "The Root Story" },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "INR",
-      price: (product.pricePaise / 100).toFixed(2),
-      availability:
-        product.status === "waitlist" ? "https://schema.org/PreOrder" : product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `${site}/products/${product.slug}`,
-    },
+    // Coming-soon products have no real price yet
+    offers:
+      product.status === "waitlist"
+        ? undefined
+        : {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: (product.pricePaise / 100).toFixed(2),
+            availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            url: `${site}/products/${product.slug}`,
+          },
   };
 
   return (

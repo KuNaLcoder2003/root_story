@@ -1,7 +1,7 @@
 /* Shared domain types. DB rows are snake_case; the app uses camelCase. */
 
 /* Snacks first. The peanut-butter categories stay so old orders and archived products still load. */
-export const CATEGORIES = ["edamame", "chips", "puffs", "box", "creamy", "crunchy", "flavoured"] as const;
+export const CATEGORIES = ["edamame", "chips", "puffs", "makhana", "box", "creamy", "crunchy", "flavoured"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /* Pack colours: green = edamame lime, sage = spinach, blue = jowar, mustard = boxes; rose is the old range */

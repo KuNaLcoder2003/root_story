@@ -28,17 +28,22 @@ describe("products", () => {
     for (const p of all) {
       const parsed = productSchema.safeParse({ ...p, pricePaise: p.pricePaise / 100, compareAtPaise: p.compareAtPaise ? p.compareAtPaise / 100 : "", rating: p.rating ?? "", launchAt: p.launchAt ?? undefined });
       expect(parsed.success, `${p.slug}: ${!parsed.success && parsed.error.issues[0].message}`).toBe(true);
-      expect(p.images.length).toBeGreaterThan(0);
     }
-    expect(all.filter((p) => p.category === "box")).toHaveLength(4);
+    const live = all.filter((p) => p.status === "live");
+    for (const p of live) expect(p.images.length).toBeGreaterThan(0);
+    expect(live.filter((p) => p.category === "box")).toHaveLength(4);
     // No single packs: every snack option holds two or more
-    for (const p of all.filter((x) => x.category !== "box")) expect(p.packCount).toBeGreaterThanOrEqual(2);
+    for (const p of live.filter((x) => x.category !== "box")) expect(p.packCount).toBeGreaterThanOrEqual(2);
     // Front and back of every snack pack, for the flip on cards and product pages
-    for (const p of all.filter((x) => x.category !== "box")) expect(p.images).toHaveLength(2);
+    for (const p of live.filter((x) => x.category !== "box")) expect(p.images).toHaveLength(2);
+    // The upcoming range waits on the Coming soon section
+    expect(all.filter((p) => p.status === "waitlist").map((p) => p.slug)).toEqual([
+      "cheesy-makhana", "pudina-makhana", "peri-pudina-makhana", "vegetable-chips", "peanut-butter",
+    ]);
   });
 
   it("groups pack options into one listing per flavour, and knows what's in every combo", () => {
-    const families = groupFamilies(demoCatalog());
+    const families = groupFamilies(demoCatalog().filter((p) => p.status === "live"));
     const snacks = families.filter((f) => isSnack(f.lead.category));
     expect(snacks.map((f) => f.lead.slug)).toEqual(["edamame-beans-masala", "spinach-chips-leaf-on-fire", "jowar-puffs-desi-poppers"]);
     for (const f of snacks) {
@@ -60,7 +65,7 @@ describe("products", () => {
   });
 
   it("sorts snacks, then combos, then the old peanut-butter range", () => {
-    const demo = demoCatalog();
+    const demo = demoCatalog().filter((p) => p.status === "live");
     const legacy = { ...demo[0], id: "old", slug: "old", category: "creamy" as const };
     const cats = sortProducts([legacy, ...demo]).map((p) => p.category);
     expect(cats[0]).toBe("edamame");

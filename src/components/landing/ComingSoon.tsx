@@ -39,6 +39,7 @@ function SoonCard({ product, index, userEmail }: { product: Product; index: numb
   const { email, setEmail, state, error, submit } = useWaitlist(product.id, userEmail ?? "");
   const inputId = useId();
   const errorId = useId();
+  // No pack photo yet: a blank pack with the name on its label
   const art = product.images[0]?.url ?? packFor(product.slug)?.mascot;
   const launch = product.launchAt ? new Date(product.launchAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : null;
   const joined = state === "done" || state === "already";
@@ -53,7 +54,17 @@ function SoonCard({ product, index, userEmail }: { product: Product; index: numb
     >
       <div className="rs-soon-media">
         <span className="rs-soon-stamp">{launch ? `Lands ${launch}` : "Coming soon"}</span>
-        {art ? <img className="rs-pack-shot" src={art} alt="" loading="lazy" /> : <span className="rs-soon-mystery" aria-hidden="true">?</span>}
+        {art ? (
+          <img className="rs-pack-shot" src={art} alt="" loading="lazy" />
+        ) : (
+          <span className="rs-soon-pack" aria-hidden="true">
+            <span className="rs-soon-pack-label">
+              <small>The Root Story</small>
+              <b>{product.name}</b>
+              {product.tag && <i>{product.tag}</i>}
+            </span>
+          </span>
+        )}
       </div>
       <div className="rs-soon-body">
         <h3>

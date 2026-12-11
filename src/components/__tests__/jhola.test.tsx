@@ -93,10 +93,10 @@ describe("Product card", () => {
         <JholaPage />
       </>,
     );
-    expect(screen.getByText(/₹225 a pack/)).toBeInTheDocument();
+    expect(screen.getByText(/for pack of 2 · ₹225 per pack/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: /Pack of 3/ }));
     expect(screen.getByRole("radio", { name: /Pack of 3/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText(/₹180 a pack/)).toBeInTheDocument();
+    expect(screen.getByText(/for pack of 3 · ₹180 per pack/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /ADD TO JHOLA/ }));
     expect(await screen.findByText("1 item, ready when you are.")).toBeInTheDocument();
     expect(screen.getByText(/Pack of 3 · 300g/)).toBeInTheDocument();
@@ -135,7 +135,7 @@ describe("Product page", () => {
     renderWithStore(<ProductDetail product={edamame} options={edamameOptions} userEmail={null} />);
     await userEvent.click(screen.getByRole("radio", { name: /Pack of 4/ }));
     expect(screen.getByRole("button", { name: /ADD TO JHOLA · ₹649/ })).toBeInTheDocument();
-    expect(screen.getByText(/₹162 a pack/)).toBeInTheDocument();
+    expect(screen.getByText(/for pack of 4 · ₹162 per pack/)).toBeInTheDocument();
   });
 
   it("offers the waitlist, not checkout, for coming-soon products", () => {

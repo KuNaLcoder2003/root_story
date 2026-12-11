@@ -64,6 +64,15 @@ test("build your own box adds the matching combo", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Open your jhola, 1 item" })).toBeVisible();
 });
 
+test("coming soon lists the upcoming range with a waitlist sign-up", async ({ page }) => {
+  await page.goto("/#coming-soon");
+  const soon = page.locator("#coming-soon");
+  await soon.scrollIntoViewIfNeeded();
+  await expect(soon.locator(".rs-soon-card")).toHaveCount(5);
+  for (const name of ["Cheesy", "Pudina", "Peri Pudina", "Vegetable Chips", "Peanut Butter"]) await expect(soon).toContainText(name);
+  await expect(soon.getByRole("button", { name: "NOTIFY ME" })).toHaveCount(5);
+});
+
 test("combos tab shows the starter box", async ({ page }) => {
   await page.goto("/");
   await page.locator("#shop").scrollIntoViewIfNeeded();

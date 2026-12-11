@@ -8,7 +8,7 @@ import { PACKS, packFor, TRIO_SLUG } from "./content";
 import { Arrow, Check, CloseIcon, ShieldIcon, TruckIcon } from "./icons";
 import { useScrollLock, useStore } from "@/components/store";
 import { formatRupees } from "@/lib/money";
-import { groupFamilies, isBuyable, isSnack } from "@/lib/products";
+import { groupFamilies, isBuyable, isSnack, packLabel } from "@/lib/products";
 
 /* ---------- Free-delivery meter (shared by the drawer and the jhola page) ---------- */
 
@@ -103,8 +103,9 @@ export function CrossSell({ max = 1, title }: { max?: number; title?: string }) 
                   Add {packFor(p.slug)?.short ?? p.name}
                   {p.tag ? ` · ${p.tag}` : ""}?
                 </b>
+                {formatRupees(p.pricePaise)} for {packLabel(p)}.{" "}
                 {totals.remainingForFreePaise > 0
-                  ? `A pack of ${p.packCount} gets you ${formatRupees(Math.min(p.pricePaise, totals.remainingForFreePaise))} closer to free delivery.`
+                  ? `Gets you ${formatRupees(Math.min(p.pricePaise, totals.remainingForFreePaise))} closer to free delivery.`
                   : (packFor(p.slug)?.claims[0] ?? p.note)}
               </p>
               <button type="button" className="rs-btn rs-btn-sm" onClick={() => add(p)} aria-label={`Add ${p.name} to your jhola`}>

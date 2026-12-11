@@ -7,6 +7,7 @@ import { packFor } from "./content";
 import { Arrow } from "./icons";
 import { useStore } from "@/components/store";
 import { formatRupees } from "@/lib/money";
+import { packLabel } from "@/lib/products";
 import type { Product } from "@/lib/types";
 
 /* "42g. Next question." — the number counts up and slides across as you scroll */
@@ -57,7 +58,7 @@ export function Protein({ product }: { product: Product }) {
           </p>
           {canBuy ? (
             <Magnetic className="rs-btn" onClick={() => add(product)}>
-              ADD {product.name.toUpperCase()} · {formatRupees(product.pricePaise)}
+              ADD {packLabel(product).toUpperCase()} · {formatRupees(product.pricePaise)}
             </Magnetic>
           ) : (
             <Magnetic className="rs-btn" onClick={() => showProduct(product)}>

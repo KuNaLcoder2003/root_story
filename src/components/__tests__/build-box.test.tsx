@@ -7,48 +7,56 @@ import { ComingSoon } from "@/components/landing/ComingSoon";
 import { JholaPage } from "@/components/checkout/JholaPage";
 import { demoCatalog, groupFamilies, isSnack } from "@/lib/products";
 
-const families = groupFamilies(demoCatalog());
+const families = groupFamilies(demoCatalog().filter((p) => p.status === "live"));
 const snacks = families.filter((f) => isSnack(f.lead.category));
 const combos = families.filter((f) => f.lead.category === "box").map((f) => f.lead);
 
-const box = () => screen.getByText(/Your box:/).textContent;
+const summary = () => screen.getByText(/Packed as|one more|Tap \+/).textContent;
+const click = (name: string, times = 1) => Array.from({ length: times }).reduce<Promise<void>>((p) => p.then(() => userEvent.click(screen.getByRole("button", { name }))), Promise.resolve());
 
 describe("Build your own box", () => {
   it("starts as one of each and charges the Try All 3 price", () => {
     renderWithStore(<BuildBox families={snacks} combos={combos} />);
-    expect(box()).toMatch(/Try All 3/);
+    expect(summary()).toMatch(/Packed as Try All 3/);
     expect(screen.getByRole("button", { name: /ADD 3 PACKS · ₹500/ })).toBeInTheDocument();
-    // A fourth pack can't join a mixed box
-    for (const f of snacks) expect(screen.getByRole("button", { name: `One more ${f.lead.name}` })).toBeDisabled();
+    for (const f of snacks) expect(screen.getByRole("button", { name: `One more ${f.lead.name}` })).toBeEnabled();
   });
 
-  it("prices every mix as one of the shop's own packs or combos", async () => {
+  it("takes any number of packs and packs them at the lowest price", async () => {
     renderWithStore(<BuildBox families={snacks} combos={combos} />);
-    await userEvent.click(screen.getByRole("button", { name: "One less Edamame Beans" }));
-    expect(box()).toMatch(/Jowar \+ Spinach/);
-    expect(screen.getByRole("button", { name: /ADD 2 PACKS · ₹399/ })).toBeInTheDocument();
-    // Two of one flavour plus one of another isn't a box the shop sells
-    expect(screen.getByRole("button", { name: "One more Jowar Puffs" })).toBeDisabled();
+    await click("One more Edamame Beans");
+    expect(summary()).toMatch(/Edamame \+ Jowar \+ Edamame \+ Spinach/);
+    expect(screen.getByRole("button", { name: /ADD 4 PACKS · ₹840/ })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "One less Spinach Chips" }));
-    expect(screen.getByText(/the smallest box is two packs/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "One more Jowar Puffs" }));
-    await userEvent.click(screen.getByRole("button", { name: "One more Jowar Puffs" }));
-    await userEvent.click(screen.getByRole("button", { name: "One more Jowar Puffs" }));
-    expect(box()).toMatch(/Jowar Puffs · Pack of 4/);
-    expect(screen.getByRole("button", { name: /ADD 4 PACKS · ₹549/ })).toBeInTheDocument();
+    await click("One less Spinach Chips");
+    await click("One less Jowar Puffs");
+    await click("One more Edamame Beans", 5);
+    expect(summary()).toMatch(/Edamame Beans \(pack of 3\) \+ Edamame Beans \(pack of 4\)/);
+    expect(screen.getByRole("button", { name: /ADD 7 PACKS · ₹1,188/ })).toBeInTheDocument();
+    expect(screen.getByText("+1 more")).toBeInTheDocument();
   });
 
-  it("adds the matching combo to the jhola", async () => {
+  it("says which pack finishes a mix the shop can't pack yet", async () => {
+    renderWithStore(<BuildBox families={snacks} combos={combos} />);
+    await click("One less Spinach Chips");
+    await click("One more Edamame Beans");
+    expect(summary()).toMatch(/Add one more Edamame to finish your box/);
+    expect(screen.getByRole("button", { name: "Finish your box first" })).toBeInTheDocument();
+  });
+
+  it("adds the packs and combos it splits into to the jhola", async () => {
     renderWithStore(
       <>
         <BuildBox families={snacks} combos={combos} />
         <JholaPage />
       </>,
     );
-    await userEvent.click(screen.getByRole("button", { name: "One less Spinach Chips" }));
-    await userEvent.click(screen.getByRole("button", { name: /ADD 2 PACKS · ₹420/ }));
+    await click("One less Spinach Chips");
+    await click("One more Edamame Beans");
+    await click("One more Jowar Puffs");
+    await userEvent.click(screen.getByRole("button", { name: /ADD 4 PACKS · ₹840/ }));
     expect(await screen.findByRole("link", { name: "Edamame + Jowar" })).toBeInTheDocument();
+    expect(screen.getByText("2 items, ready when you are.")).toBeInTheDocument();
   });
 });
 

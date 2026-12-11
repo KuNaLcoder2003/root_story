@@ -1,5 +1,6 @@
 import seed from "./catalog-seed.json";
 import { resolveImageUrl } from "./images";
+import { formatRupees } from "./money";
 import type { Category, Product, ProductStatus, Tone } from "./types";
 
 /* Converting database rows to Product, plus the built-in demo catalogue. */
@@ -72,7 +73,7 @@ export function demoCatalog(): Product[] {
 }
 
 export function sortProducts(products: Product[]): Product[] {
-  const order: Category[] = ["edamame", "chips", "puffs", "box", "creamy", "crunchy", "flavoured"];
+  const order: Category[] = ["edamame", "chips", "puffs", "makhana", "box", "creamy", "crunchy", "flavoured"];
   return [...products].sort(
     (a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
   );
@@ -82,6 +83,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   edamame: "Roasted edamame",
   chips: "Veggie chips",
   puffs: "Millet puffs",
+  makhana: "Makhana",
   box: "Combos",
   creamy: "Creamy peanut butter",
   crunchy: "Crunchy peanut butter",
@@ -104,7 +106,7 @@ export const STATUS_LABEL: Record<ProductStatus, string> = {
 };
 
 export function isSnack(category: Category): boolean {
-  return category === "edamame" || category === "chips" || category === "puffs";
+  return category === "edamame" || category === "chips" || category === "puffs" || category === "makhana";
 }
 
 export function isBuyable(p: Product): boolean {
@@ -134,7 +136,18 @@ export function groupFamilies(products: Product[]): ProductFamily[] {
   });
 }
 
+/** "pack of 2" for a snack option, "2 packs" for a combo: what the price buys */
+export function packLabel(p: Product): string {
+  if (p.packCount <= 1) return p.sizeLabel;
+  return p.category === "box" ? `${p.packCount} packs` : `pack of ${p.packCount}`;
+}
+
 /** Price of one 100g pack inside an option, to the nearest rupee */
 export function perPackPaise(p: Product): number {
   return Math.round(p.pricePaise / Math.max(p.packCount, 1) / 100) * 100;
+}
+
+/** The line under a price: "for pack of 2 · ₹225 per pack" */
+export function priceNote(p: Product): string {
+  return p.packCount > 1 ? `for ${packLabel(p)} · ${formatRupees(perPackPaise(p))} per pack` : p.sizeLabel;
 }

@@ -10,7 +10,7 @@ import { EASE } from "@/components/landing/motion";
 import { NUTRIENTS, packFor, SERVING } from "@/components/landing/content";
 import { PackPicker } from "@/components/landing/PackPicker";
 import { formatRupees } from "@/lib/money";
-import { CATEGORY_LABEL, perPackPaise } from "@/lib/products";
+import { CATEGORY_LABEL, packLabel, priceNote } from "@/lib/products";
 import type { Product } from "@/lib/types";
 import { useWaitlist } from "./useWaitlist";
 
@@ -148,14 +148,14 @@ export function ProductDetail({ product: opened, options = [opened], userEmail }
             </ul>
           )}
 
-          <p className="rs-pdp-price">
-            {formatRupees(product.pricePaise)}
-            {compareAt && <s>{formatRupees(compareAt)}</s>}
-            <small>
-              / {product.sizeLabel}
-              {product.packCount > 1 ? ` · ${formatRupees(perPackPaise(product))} a pack` : ""} · prices include GST
-            </small>
-          </p>
+          {/* Coming-soon products carry a placeholder price until they launch */}
+          {!comingSoon && (
+            <p className="rs-pdp-price">
+              {formatRupees(product.pricePaise)}
+              {compareAt && <s>{formatRupees(compareAt)}</s>}
+              <small>{priceNote(product)} · prices include GST</small>
+            </p>
+          )}
 
           {options.length > 1 && <PackPicker options={options} value={product} onChange={pickOption} />}
 
@@ -294,7 +294,7 @@ export function ProductDetail({ product: opened, options = [opened], userEmail }
                 {product.tag ? ` · ${product.tag}` : ""}
               </b>
               <small>
-                {formatRupees(product.pricePaise)} · {product.sizeLabel}
+                {formatRupees(product.pricePaise)} for {packLabel(product)}
               </small>
             </p>
             <button type="button" className="rs-btn rs-btn-sm" onClick={() => addToJhola(1)}>

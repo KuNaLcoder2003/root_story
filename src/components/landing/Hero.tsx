@@ -7,6 +7,7 @@ import { CountUp, EASE, Magnetic, SplitReveal } from "./motion";
 import { Arrow, Lockup, Star, TruckIcon, VegMark } from "./icons";
 import { useStore } from "@/components/store";
 import { formatRupees } from "@/lib/money";
+import { packLabel } from "@/lib/products";
 import type { Product, Tone } from "@/lib/types";
 
 /* The hero is the front of the pack: candy stripes, a label card for the
@@ -16,7 +17,8 @@ import type { Product, Tone } from "@/lib/types";
 
 const FAN = ["rs-pouch-centre", "rs-pouch-left", "rs-pouch-right"];
 
-export function Hero({ packs, starter, fromPaise }: { packs: Product[]; starter: Product | null; fromPaise: number | null }) {
+/** `cheapest` is the lowest-priced option on sale, for the "from" sticker */
+export function Hero({ packs, starter, cheapest }: { packs: Product[]; starter: Product | null; cheapest: Product | null }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion() ?? false;
   const { add, showProduct, shippingRules } = useStore();
@@ -201,11 +203,12 @@ export function Hero({ packs, starter, fromPaise }: { packs: Product[]; starter:
             </motion.div>
           </motion.div>
 
-          {fromPaise !== null && (
+          {cheapest && (
             <div className="rs-sticker rs-sticker-price" aria-hidden="true">
               <span>
-                <small>Packs from</small>
-                <b>{formatRupees(fromPaise)}</b>
+                <small>From</small>
+                <b>{formatRupees(cheapest.pricePaise)}</b>
+                <small>{packLabel(cheapest)}</small>
               </span>
             </div>
           )}
