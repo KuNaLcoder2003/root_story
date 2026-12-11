@@ -29,10 +29,10 @@ test("add to jhola, change quantity, see totals", async ({ page }) => {
 
   await page.goto("/jhola");
   const summary = page.getByRole("complementary", { name: "Order summary" });
-  await expect(summary).toContainText("₹49"); // delivery under ₹399
-  await expect(summary).toContainText("₹99");
+  await expect(summary).toContainText("₹49"); // delivery under ₹999
+  await expect(summary).toContainText("₹399"); // the smallest option: a pack of 2
   await page.getByRole("button", { name: /^One more/ }).click();
-  await expect(summary).toContainText("₹198");
+  await expect(summary).toContainText("₹798");
   await expect(page.getByText(/more for free delivery/)).toBeVisible();
 });
 
@@ -43,12 +43,25 @@ test("jhola survives a reload", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Open your jhola, 1 item" })).toBeVisible();
 });
 
-test("product page has back of pack and quantity", async ({ page }) => {
+test("product page has back of pack, pack sizes and quantity", async ({ page }) => {
   await page.goto("/products/spinach-chips-leaf-on-fire");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Spinach Chips/i);
   await expect(page.getByRole("heading", { name: "Back of the pack" })).toBeVisible();
+  const pdp = page.locator(".rs-pdp");
   await page.getByRole("button", { name: "One more" }).click();
-  await expect(page.locator(".rs-pdp").getByRole("button", { name: /ADD TO JHOLA · ₹238/ })).toBeVisible();
+  await expect(pdp.getByRole("button", { name: /ADD TO JHOLA · ₹798/ })).toBeVisible();
+  await pdp.getByRole("radio", { name: /Pack of 4/ }).click();
+  await expect(pdp.getByRole("button", { name: /ADD TO JHOLA · ₹549/ })).toBeVisible();
+});
+
+test("build your own box adds the matching combo", async ({ page }) => {
+  await page.goto("/#box");
+  const box = page.locator("#box");
+  await box.scrollIntoViewIfNeeded();
+  await expect(box.getByRole("button", { name: /ADD 3 PACKS · ₹500/ })).toBeVisible();
+  await box.getByRole("button", { name: "One less Spinach Chips" }).click();
+  await box.getByRole("button", { name: /ADD 2 PACKS · ₹420/ }).click();
+  await expect(page.getByRole("button", { name: "Open your jhola, 1 item" })).toBeVisible();
 });
 
 test("combos tab shows the starter box", async ({ page }) => {

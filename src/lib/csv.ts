@@ -42,14 +42,14 @@ export function parseCsv(text: string): string[][] {
 }
 
 export const CSV_COLUMNS = [
-  "name", "slug", "category", "status", "price", "size", "stock", "tag", "tone",
+  "name", "slug", "category", "status", "price", "size", "packs", "stock", "tag", "tone",
   "note", "description", "ingredients", "facts", "image_url", "launch_at",
 ] as const;
 
 export const CSV_TEMPLATE =
   CSV_COLUMNS.join(",") +
   "\n" +
-  'Jowar Puffs,,puffs,waitlist,99,100g,0,Desi Poppers,blue,"Popped jowar millet with tandoori spices.",,"Jowar flour, rice bran oil, iodised salt, tandoori powder.","Fibre per 100g: 12.6g; Palm oil: None",https://example.com/jowar-puffs.jpg,2027-02-01\n';
+  'Jowar Puffs,,puffs,waitlist,399,Pack of 2 · 200g,2,0,Desi Poppers,blue,"Popped jowar millet with tandoori spices.",,"Jowar flour, rice bran oil, iodised salt, tandoori powder.","Fibre per 100g: 12.6g; Palm oil: None",https://example.com/jowar-puffs.jpg,2027-02-01\n';
 
 export interface ImportRow {
   line: number;
@@ -98,6 +98,7 @@ export function parseProductCsv(text: string, defaultStatus: ProductInput["statu
       status: (get("status") || defaultStatus).toLowerCase(),
       pricePaise: get("price").replace(/[₹,\s]/g, ""),
       sizeLabel: get("size"),
+      packCount: get("packs") || undefined,
       stock: get("stock") || "0",
       tag: get("tag"),
       tone: get("tone").toLowerCase() || "green",

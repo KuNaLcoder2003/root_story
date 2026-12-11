@@ -38,6 +38,7 @@ function initialValues(p?: AdminProduct): Values {
     note: p?.note ?? "",
     description: p?.description ?? "",
     sizeLabel: p?.sizeLabel ?? "",
+    packCount: String(p?.packCount ?? 2),
     pricePaise: p ? String(p.pricePaise / 100) : "",
     compareAtPaise: p?.compareAtPaise ? String(p.compareAtPaise / 100) : "",
     stock: p ? String(p.stock) : "0",
@@ -163,8 +164,17 @@ export function ProductEditor({ product }: { product?: AdminProduct }) {
           </div>
           <div className="rs-form-row">
             <TextField label="Tag on the card" name="tag" value={values.tag} onChange={set("tag")} error={errors.tag} hint="The flavour name on the pack: Masala, Leaf on Fire…" />
-            <TextField label="Pack size" name="sizeLabel" value={values.sizeLabel} onChange={set("sizeLabel")} error={errors.sizeLabel} hint="100g, 3 packs…" />
+            <TextField label="Pack size" name="sizeLabel" value={values.sizeLabel} onChange={set("sizeLabel")} error={errors.sizeLabel} hint="Pack of 3 · 300g, 2 packs · 200g…" />
           </div>
+          <TextField
+            label="Packs in this option"
+            name="packCount"
+            inputMode="numeric"
+            value={values.packCount}
+            onChange={set("packCount")}
+            error={errors.packCount}
+            hint="How many 100g packs it holds. Snacks with the same name, tag and category show as one card with a Pack of 2 / 3 / 4 picker."
+          />
           <TextField label="One-line description" name="note" value={values.note} onChange={set("note")} error={errors.note} hint="Shown on the product card" />
           <TextArea label="Full description" name="description" value={values.description} onChange={set("description")} error={errors.description} rows={4} />
         </section>

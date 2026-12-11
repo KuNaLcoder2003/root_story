@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { demoCatalog, mapProductRow, sortProducts, type ProductRow } from "./products";
+import { COMBO_CONTENTS, flavourSlug } from "@/components/landing/content";
+import { demoCatalog, groupFamilies, isSnack, mapProductRow, perPackPaise, sortProducts, type ProductRow } from "./products";
 import { productSchema } from "./validation";
 
 describe("products", () => {
@@ -29,9 +30,33 @@ describe("products", () => {
       expect(parsed.success, `${p.slug}: ${!parsed.success && parsed.error.issues[0].message}`).toBe(true);
       expect(p.images.length).toBeGreaterThan(0);
     }
-    expect(all.filter((p) => p.category === "box")).toHaveLength(1);
+    expect(all.filter((p) => p.category === "box")).toHaveLength(4);
+    // No single packs: every snack option holds two or more
+    for (const p of all.filter((x) => x.category !== "box")) expect(p.packCount).toBeGreaterThanOrEqual(2);
     // Front and back of every snack pack, for the flip on cards and product pages
     for (const p of all.filter((x) => x.category !== "box")) expect(p.images).toHaveLength(2);
+  });
+
+  it("groups pack options into one listing per flavour, and knows what's in every combo", () => {
+    const families = groupFamilies(demoCatalog());
+    const snacks = families.filter((f) => isSnack(f.lead.category));
+    expect(snacks.map((f) => f.lead.slug)).toEqual(["edamame-beans-masala", "spinach-chips-leaf-on-fire", "jowar-puffs-desi-poppers"]);
+    for (const f of snacks) {
+      expect(f.options.map((o) => o.packCount)).toEqual([2, 3, 4]);
+      expect(f.options.every((o) => flavourSlug(o.slug) === f.lead.slug)).toBe(true);
+    }
+    const combos = families.filter((f) => f.lead.category === "box").map((f) => f.lead);
+    expect(combos.map((c) => c.slug).sort()).toEqual(Object.keys(COMBO_CONTENTS).sort());
+    for (const c of combos) {
+      expect(COMBO_CONTENTS[c.slug].every((slug) => snacks.some((f) => f.lead.slug === slug))).toBe(true);
+      expect(c.packCount).toBe(COMBO_CONTENTS[c.slug].length);
+    }
+  });
+
+  it("works out the price of one pack inside an option", () => {
+    const four = demoCatalog().find((p) => p.slug === "jowar-puffs-desi-poppers-pack-of-4")!;
+    expect(four.pricePaise).toBe(54900);
+    expect(perPackPaise(four)).toBe(13700);
   });
 
   it("sorts snacks, then combos, then the old peanut-butter range", () => {

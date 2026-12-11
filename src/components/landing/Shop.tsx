@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from "framer-motion";
-import type { Product } from "@/lib/types";
+import type { ProductFamily } from "@/lib/products";
 import { EASE, Reveal, SectionHeading } from "./motion";
 import { useStore, type ShopTab } from "@/components/store";
 import { cardVariants, ProductCard } from "./ProductCard";
 import { Arrow } from "./icons";
 
 const TABS: { id: ShopTab; label: string }[] = [
-  { id: "snacks", label: "Single packs" },
+  { id: "snacks", label: "Single flavour" },
   { id: "combos", label: "Combos" },
 ];
 
@@ -19,17 +19,17 @@ const gridVariants: Variants = {
   exit: { transition: { staggerChildren: 0.04, staggerDirection: -1 } },
 };
 
-/* Scroll-linked panel that slides over the hero, single packs vs combos, flip cards */
+/* Scroll-linked panel that slides over the hero, one card per flavour vs combos, flip cards */
 
-export function Shop({ products, initialTab, focusSlug }: { products: Product[]; initialTab?: ShopTab; focusSlug?: string }) {
+export function Shop({ families, initialTab, focusSlug }: { families: ProductFamily[]; initialTab?: ShopTab; focusSlug?: string }) {
   const { tab: active, setTab, showProduct } = useStore();
-  const singles = products.filter((p) => p.category !== "box");
-  const combos = products.filter((p) => p.category === "box");
+  const singles = families.filter((f) => f.lead.category !== "box");
+  const combos = families.filter((f) => f.lead.category === "box");
   const visible = active === "combos" ? combos : singles;
 
   // Arriving from another page with ?tab=…&p=… (footer links, product pages)
   useEffect(() => {
-    const target = products.find((p) => p.slug === focusSlug);
+    const target = families.flatMap((f) => f.options).find((p) => p.slug === focusSlug);
     if (target) showProduct(target);
     else if (initialTab) setTab(initialTab);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -100,7 +100,6 @@ export function Shop({ products, initialTab, focusSlug }: { products: Product[];
               {active === tab.id && <motion.span layoutId="rs-tab-pill" className="rs-tab-pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
               <span className="rs-tab-label">
                 {tab.label}
-                {tab.id === "combos" && combos.length > 0 && <span className="rs-tab-note">Ships free</span>}
               </span>
             </button>
           ))}
@@ -117,14 +116,14 @@ export function Shop({ products, initialTab, focusSlug }: { products: Product[];
             animate={revealed || reduce ? "show" : "hidden"}
             exit="exit"
           >
-            {visible.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {visible.map((f) => (
+              <ProductCard key={f.key} product={f.lead} options={f.options} />
             ))}
             {active === "combos" && (
               <motion.a href="#box" className="rs-card rs-build-card" variants={cardVariants}>
                 <span className="rs-kicker">Your mix</span>
                 <span className="rs-build-card-title">Build your own box</span>
-                <span className="rs-build-card-copy">Pick any mix of flavours and add them in one go.</span>
+                <span className="rs-build-card-copy">Any two packs, one of each flavour, or up to four of one.</span>
                 <span className="rs-link">
                   START BUILDING <Arrow />
                 </span>

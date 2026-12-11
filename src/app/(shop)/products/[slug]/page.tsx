@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/landing/ProductCard";
 import { getSessionUser } from "@/lib/auth";
 import { getProductBySlug, getShopProducts } from "@/lib/data/catalog";
 import { getPublicEnv } from "@/lib/env";
-import { CATEGORY_LABEL, isSnack } from "@/lib/products";
+import { CATEGORY_LABEL, groupFamilies, isSnack } from "@/lib/products";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const product = await getProductBySlug((await params).slug);
@@ -23,10 +23,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const [product, all, user] = await Promise.all([getProductBySlug(slug), getShopProducts(), getSessionUser()]);
   if (!product) notFound();
 
-  // The rest of the range, snacks before the starter box
-  const related = all
-    .filter((p) => p.id !== product.id && p.status === "live" && (isSnack(p.category) || p.category === "box"))
-    .slice(0, 3);
+  // The flavour's other pack options, then the rest of the range (snacks before combos)
+  const onSale = groupFamilies(all.filter((p) => p.status === "live" && (isSnack(p.category) || p.category === "box")));
+  const family = onSale.find((f) => f.options.some((o) => o.id === product.id));
+  const related = onSale.filter((f) => f !== family).slice(0, 3);
   const site = getPublicEnv().siteUrl;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -58,7 +58,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </li>
         <li aria-current="page">{product.name}</li>
       </ol>
-      <ProductDetail product={product} userEmail={user?.email ?? null} />
+      <ProductDetail product={product} options={family?.options} userEmail={user?.email ?? null} />
 
       {related.length > 0 && (
         <section className="rs-related" aria-labelledby="related-title">
@@ -68,8 +68,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <span className="rs-h-line rs-accent">also like.</span>
           </h2>
           <div className="rs-grid">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {related.map((f) => (
+              <ProductCard key={f.key} product={f.lead} options={f.options} />
             ))}
           </div>
         </section>

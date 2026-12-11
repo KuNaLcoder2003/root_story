@@ -5,10 +5,11 @@
     "name": "Edamame Beans",
     "note": "Roasted, not fried, with chaat masala and aamchur. 42g plant protein per 100g.",
     "description": "Young edamame beans, dried and roasted till they snap, then tossed with chaat masala, black salt, aamchur and a little garam masala. Plant-based, high in fibre and no added sugar. Four 25g servings in every resealable 100g pack.",
-    "sizeLabel": "100g",
-    "pricePaise": 14900,
+    "sizeLabel": "Pack of 2 · 200g",
+    "packCount": 2,
+    "pricePaise": 44900,
     "compareAtPaise": null,
-    "stock": 200,
+    "stock": 100,
     "rating": null,
     "tag": "Masala",
     "tone": "green",
@@ -29,15 +30,76 @@
     "sortOrder": 10
   },
   {
+    "slug": "edamame-beans-masala-pack-of-3",
+    "category": "edamame",
+    "name": "Edamame Beans",
+    "note": "Roasted, not fried, with chaat masala and aamchur. 42g plant protein per 100g.",
+    "description": "Young edamame beans, dried and roasted till they snap, then tossed with chaat masala, black salt, aamchur and a little garam masala. Plant-based, high in fibre and no added sugar. Four 25g servings in every resealable 100g pack.",
+    "sizeLabel": "Pack of 3 · 300g",
+    "packCount": 3,
+    "pricePaise": 53900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Masala",
+    "tone": "green",
+    "status": "live",
+    "ingredients": "Edamame beans (dried & roasted), rice bran oil, salt, chaat masala, black salt, aamchur powder, haldi powder, black pepper, garam masala, red chilli, methi powder, cinnamon powder, sweetener (stevia).",
+    "facts": [
+      ["Protein per 100g", "42g"],
+      ["Dietary fibre per 100g", "17.2g"],
+      ["Added sugar", "0g"],
+      ["Palm oil", "None"],
+      ["Maida", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/edamame-front.webp", "alt": "Edamame Beans, Masala: front of the 100g pack" },
+      { "url": "/images/packs/edamame-back.webp", "alt": "Edamame Beans, Masala: back of the pack with the nutrition table and ingredients" }
+    ],
+    "launchAt": null,
+    "sortOrder": 11
+  },
+  {
+    "slug": "edamame-beans-masala-pack-of-4",
+    "category": "edamame",
+    "name": "Edamame Beans",
+    "note": "Roasted, not fried, with chaat masala and aamchur. 42g plant protein per 100g.",
+    "description": "Young edamame beans, dried and roasted till they snap, then tossed with chaat masala, black salt, aamchur and a little garam masala. Plant-based, high in fibre and no added sugar. Four 25g servings in every resealable 100g pack.",
+    "sizeLabel": "Pack of 4 · 400g",
+    "packCount": 4,
+    "pricePaise": 64900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Masala",
+    "tone": "green",
+    "status": "live",
+    "ingredients": "Edamame beans (dried & roasted), rice bran oil, salt, chaat masala, black salt, aamchur powder, haldi powder, black pepper, garam masala, red chilli, methi powder, cinnamon powder, sweetener (stevia).",
+    "facts": [
+      ["Protein per 100g", "42g"],
+      ["Dietary fibre per 100g", "17.2g"],
+      ["Added sugar", "0g"],
+      ["Palm oil", "None"],
+      ["Maida", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/edamame-front.webp", "alt": "Edamame Beans, Masala: front of the 100g pack" },
+      { "url": "/images/packs/edamame-back.webp", "alt": "Edamame Beans, Masala: back of the pack with the nutrition table and ingredients" }
+    ],
+    "launchAt": null,
+    "sortOrder": 12
+  },
+  {
     "slug": "spinach-chips-leaf-on-fire",
     "category": "chips",
     "name": "Spinach Chips",
     "note": "Crispy chips made with real palak and urad dal, with a peri peri kick.",
     "description": "Real palak puree and urad dal, crisped with a little sabudana and finished with peri peri. A source of protein and vitamin A, with no artificial colour and no added sugar. Four 25g servings in every resealable 100g pack.",
-    "sizeLabel": "100g",
-    "pricePaise": 11900,
+    "sizeLabel": "Pack of 2 · 200g",
+    "packCount": 2,
+    "pricePaise": 39900,
     "compareAtPaise": null,
-    "stock": 200,
+    "stock": 100,
     "rating": null,
     "tag": "Leaf on Fire",
     "tone": "sage",
@@ -58,15 +120,76 @@
     "sortOrder": 20
   },
   {
+    "slug": "spinach-chips-leaf-on-fire-pack-of-3",
+    "category": "chips",
+    "name": "Spinach Chips",
+    "note": "Crispy chips made with real palak and urad dal, with a peri peri kick.",
+    "description": "Real palak puree and urad dal, crisped with a little sabudana and finished with peri peri. A source of protein and vitamin A, with no artificial colour and no added sugar. Four 25g servings in every resealable 100g pack.",
+    "sizeLabel": "Pack of 3 · 300g",
+    "packCount": 3,
+    "pricePaise": 45900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Leaf on Fire",
+    "tone": "sage",
+    "status": "live",
+    "ingredients": "Palak puree, urad dal (67%), sabudana (sago) powder (19%), peri peri flavour (4%), rice bran oil.",
+    "facts": [
+      ["Dietary fibre per 100g", "8.2g"],
+      ["Protein per 100g", "9.3g"],
+      ["Added sugar", "0g"],
+      ["Artificial colour", "None"],
+      ["Palm oil", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/spinach-front.webp", "alt": "Spinach Chips, Leaf on Fire: front of the 100g pack" },
+      { "url": "/images/packs/spinach-back.webp", "alt": "Spinach Chips, Leaf on Fire: back of the pack with the nutrition table and ingredients" }
+    ],
+    "launchAt": null,
+    "sortOrder": 21
+  },
+  {
+    "slug": "spinach-chips-leaf-on-fire-pack-of-4",
+    "category": "chips",
+    "name": "Spinach Chips",
+    "note": "Crispy chips made with real palak and urad dal, with a peri peri kick.",
+    "description": "Real palak puree and urad dal, crisped with a little sabudana and finished with peri peri. A source of protein and vitamin A, with no artificial colour and no added sugar. Four 25g servings in every resealable 100g pack.",
+    "sizeLabel": "Pack of 4 · 400g",
+    "packCount": 4,
+    "pricePaise": 54900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Leaf on Fire",
+    "tone": "sage",
+    "status": "live",
+    "ingredients": "Palak puree, urad dal (67%), sabudana (sago) powder (19%), peri peri flavour (4%), rice bran oil.",
+    "facts": [
+      ["Dietary fibre per 100g", "8.2g"],
+      ["Protein per 100g", "9.3g"],
+      ["Added sugar", "0g"],
+      ["Artificial colour", "None"],
+      ["Palm oil", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/spinach-front.webp", "alt": "Spinach Chips, Leaf on Fire: front of the 100g pack" },
+      { "url": "/images/packs/spinach-back.webp", "alt": "Spinach Chips, Leaf on Fire: back of the pack with the nutrition table and ingredients" }
+    ],
+    "launchAt": null,
+    "sortOrder": 22
+  },
+  {
     "slug": "jowar-puffs-desi-poppers",
     "category": "puffs",
     "name": "Jowar Puffs",
     "note": "Popped jowar millet with tandoori spices. Puffed, not fried, and low in fat.",
     "description": "Jowar millet, popped light and dusted with tandoori spices. Puffed, not fried, with 12.6g fibre and just 0.8g fat per 100g. Four 25g servings in every resealable 100g pack.",
-    "sizeLabel": "100g",
-    "pricePaise": 9900,
+    "sizeLabel": "Pack of 2 · 200g",
+    "packCount": 2,
+    "pricePaise": 39900,
     "compareAtPaise": null,
-    "stock": 200,
+    "stock": 100,
     "rating": null,
     "tag": "Desi Poppers",
     "tone": "blue",
@@ -87,14 +210,75 @@
     "sortOrder": 30
   },
   {
+    "slug": "jowar-puffs-desi-poppers-pack-of-3",
+    "category": "puffs",
+    "name": "Jowar Puffs",
+    "note": "Popped jowar millet with tandoori spices. Puffed, not fried, and low in fat.",
+    "description": "Jowar millet, popped light and dusted with tandoori spices. Puffed, not fried, with 12.6g fibre and just 0.8g fat per 100g. Four 25g servings in every resealable 100g pack.",
+    "sizeLabel": "Pack of 3 · 300g",
+    "packCount": 3,
+    "pricePaise": 45900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Desi Poppers",
+    "tone": "blue",
+    "status": "live",
+    "ingredients": "Jowar flour, rice bran oil, iodised salt, tandoori powder, spices & condiments, acidity regulators (INS 330, INS 296), nature identical flavouring substances.",
+    "facts": [
+      ["Dietary fibre per 100g", "12.6g"],
+      ["Total fat per 100g", "0.8g"],
+      ["Protein per 100g", "11.3g"],
+      ["Added sugar", "0g"],
+      ["Palm oil", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/jowar-front.webp", "alt": "Jowar Puffs, Desi Poppers: front of the 100g pack" },
+      { "url": "/images/packs/jowar-back.webp", "alt": "Jowar Puffs, Desi Poppers: back of the pack with the nutrition table and ingredients" }
+    ],
+    "launchAt": null,
+    "sortOrder": 31
+  },
+  {
+    "slug": "jowar-puffs-desi-poppers-pack-of-4",
+    "category": "puffs",
+    "name": "Jowar Puffs",
+    "note": "Popped jowar millet with tandoori spices. Puffed, not fried, and low in fat.",
+    "description": "Jowar millet, popped light and dusted with tandoori spices. Puffed, not fried, with 12.6g fibre and just 0.8g fat per 100g. Four 25g servings in every resealable 100g pack.",
+    "sizeLabel": "Pack of 4 · 400g",
+    "packCount": 4,
+    "pricePaise": 54900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Desi Poppers",
+    "tone": "blue",
+    "status": "live",
+    "ingredients": "Jowar flour, rice bran oil, iodised salt, tandoori powder, spices & condiments, acidity regulators (INS 330, INS 296), nature identical flavouring substances.",
+    "facts": [
+      ["Dietary fibre per 100g", "12.6g"],
+      ["Total fat per 100g", "0.8g"],
+      ["Protein per 100g", "11.3g"],
+      ["Added sugar", "0g"],
+      ["Palm oil", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/jowar-front.webp", "alt": "Jowar Puffs, Desi Poppers: front of the 100g pack" },
+      { "url": "/images/packs/jowar-back.webp", "alt": "Jowar Puffs, Desi Poppers: back of the pack with the nutrition table and ingredients" }
+    ],
+    "launchAt": null,
+    "sortOrder": 32
+  },
+  {
     "slug": "try-all-3",
     "category": "box",
     "name": "Try All 3",
-    "note": "One pack of each: Edamame Beans, Spinach Chips and Jowar Puffs. Ships free.",
-    "description": "Can't pick? Get one 100g pack each of Edamame Beans (Masala), Spinach Chips (Leaf on Fire) and Jowar Puffs (Desi Poppers), with free delivery.",
-    "sizeLabel": "3 packs",
-    "pricePaise": 33900,
-    "compareAtPaise": 36700,
+    "note": "One pack of each: Edamame Beans, Spinach Chips and Jowar Puffs.",
+    "description": "Can't pick? Get one 100g pack each of Edamame Beans (Masala), Spinach Chips (Leaf on Fire) and Jowar Puffs (Desi Poppers).",
+    "sizeLabel": "3 packs · 300g",
+    "packCount": 3,
+    "pricePaise": 50000,
+    "compareAtPaise": null,
     "stock": 100,
     "rating": null,
     "tag": "Starter box",
@@ -103,7 +287,6 @@
     "ingredients": "See each pack.",
     "facts": [
       ["Packs", "3 × 100g"],
-      ["Delivery", "Free"],
       ["Palm oil", "None"],
       ["Maida", "None"]
     ],
@@ -112,5 +295,86 @@
     ],
     "launchAt": null,
     "sortOrder": 40
+  },
+  {
+    "slug": "edamame-jowar-combo",
+    "category": "box",
+    "name": "Edamame + Jowar",
+    "note": "One pack each of Edamame Beans and Jowar Puffs.",
+    "description": "One 100g pack of Edamame Beans (Masala) and one of Jowar Puffs (Desi Poppers): roasted plant protein and popped millet in one box.",
+    "sizeLabel": "2 packs · 200g",
+    "packCount": 2,
+    "pricePaise": 42000,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Duo",
+    "tone": "mustard",
+    "status": "live",
+    "ingredients": "See each pack.",
+    "facts": [
+      ["Packs", "2 × 100g"],
+      ["Palm oil", "None"],
+      ["Maida", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/edamame-jowar.webp", "alt": "Edamame + Jowar: one pack each of Jowar Puffs and Edamame Beans" }
+    ],
+    "launchAt": null,
+    "sortOrder": 41
+  },
+  {
+    "slug": "edamame-spinach-combo",
+    "category": "box",
+    "name": "Edamame + Spinach",
+    "note": "One pack each of Edamame Beans and Spinach Chips.",
+    "description": "One 100g pack of Edamame Beans (Masala) and one of Spinach Chips (Leaf on Fire): roasted plant protein and a peri peri crunch in one box.",
+    "sizeLabel": "2 packs · 200g",
+    "packCount": 2,
+    "pricePaise": 42000,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Duo",
+    "tone": "mustard",
+    "status": "live",
+    "ingredients": "See each pack.",
+    "facts": [
+      ["Packs", "2 × 100g"],
+      ["Palm oil", "None"],
+      ["Maida", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/edamame-spinach.webp", "alt": "Edamame + Spinach: one pack each of Spinach Chips and Edamame Beans" }
+    ],
+    "launchAt": null,
+    "sortOrder": 42
+  },
+  {
+    "slug": "jowar-spinach-combo",
+    "category": "box",
+    "name": "Jowar + Spinach",
+    "note": "One pack each of Jowar Puffs and Spinach Chips.",
+    "description": "One 100g pack of Jowar Puffs (Desi Poppers) and one of Spinach Chips (Leaf on Fire): popped millet and a peri peri crunch in one box.",
+    "sizeLabel": "2 packs · 200g",
+    "packCount": 2,
+    "pricePaise": 39900,
+    "compareAtPaise": null,
+    "stock": 100,
+    "rating": null,
+    "tag": "Duo",
+    "tone": "mustard",
+    "status": "live",
+    "ingredients": "See each pack.",
+    "facts": [
+      ["Packs", "2 × 100g"],
+      ["Palm oil", "None"],
+      ["Maida", "None"]
+    ],
+    "images": [
+      { "url": "/images/packs/jowar-spinach.webp", "alt": "Jowar + Spinach: one pack each of Spinach Chips and Jowar Puffs" }
+    ],
+    "launchAt": null,
+    "sortOrder": 43
   }
 ]

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   AnimatePresence,
   motion,
@@ -15,11 +15,12 @@ import {
 import Link from "next/link";
 import { NUTRIENTS, packFor } from "./content";
 import { formatRupees } from "@/lib/money";
-import { CATEGORY_LABEL } from "@/lib/products";
+import { CATEGORY_LABEL, perPackPaise } from "@/lib/products";
 import type { Product } from "@/lib/types";
 import { EASE } from "./motion";
 import { Arrow, Check, FlipIcon, Star } from "./icons";
 import { useStore } from "@/components/store";
+import { PackPicker } from "./PackPicker";
 
 // No blur filter here: a filter on the card would flatten the 3D flip
 export const cardVariants: Variants = {
@@ -33,20 +34,24 @@ const backRow: Variants = {
   show: (i: number) => ({ opacity: 1, x: 0, transition: { delay: 0.25 + i * 0.06, duration: 0.5, ease: EASE } }),
 };
 
-/** Quick picks for how many packs; same price per pack, just fewer taps */
-const PACK_COUNTS = [1, 3, 6];
-
-export function ProductCard({ product }: { product: Product }) {
+/** One card per flavour: `options` are its Pack of 2 / 3 / 4 products, `product` the one it opens on */
+export function ProductCard({ product: lead, options = [lead] }: { product: Product; options?: Product[] }) {
   const ref = useRef<HTMLElement>(null);
   const flipBtn = useRef<HTMLButtonElement>(null);
   const backBtn = useRef<HTMLButtonElement>(null);
-  const sizeRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduce = useReducedMotion();
   const { add, highlight, shippingRules } = useStore();
   const [added, setAdded] = useState(false);
   const [flipped, setFlipped] = useState(false);
-  const [count, setCount] = useState(1);
+  const [picked, setPicked] = useState(lead.id);
+  const product = options.find((o) => o.id === picked) ?? lead;
   const prevFlipped = useRef(flipped);
+
+  // Sent here for one pack option (a footer or jhola link): show that option
+  const highlighted = options.find((o) => o.slug === highlight);
+  useEffect(() => {
+    if (highlighted) setPicked(highlighted.id);
+  }, [highlighted]);
 
   // Image drifts inside its frame while the card crosses the viewport
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -81,37 +86,27 @@ export function ProductCard({ product }: { product: Product }) {
   }, [flipped]);
 
   const pack = packFor(product.slug);
-  const isHighlighted = highlight === product.slug;
+  const isHighlighted = Boolean(highlighted);
   const comingSoon = product.status === "waitlist";
   const soldOut = !comingSoon && product.stock <= 0;
   const canBuy = product.status === "live" && !soldOut;
-  const counts = product.category === "box" ? [] : PACK_COUNTS.filter((n) => n <= Math.min(product.stock, 20));
   const image = product.images[0];
   const compareAt = product.compareAtPaise && product.compareAtPaise > product.pricePaise ? product.compareAtPaise : null;
-  const total = product.pricePaise * count;
-  const freeDelivery = product.category === "box" || total >= shippingRules.freeDeliveryFromPaise;
+  const freeDelivery = product.pricePaise >= shippingRules.freeDeliveryFromPaise;
   const badge = pack?.badge ?? (compareAt ? `Save ${formatRupees(compareAt - product.pricePaise)}` : product.tag || null);
   // Combos point to each pack's own label, so only single packs flip
   const hasBack = product.category !== "box" && Boolean(pack || product.facts.length || product.ingredients);
 
-  const addToCart = (quantity: number) => {
-    add(product, quantity);
+  const addToCart = () => {
+    add(product);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
-  };
-
-  const onSizeKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    e.preventDefault();
-    const next = (i + (e.key === "ArrowRight" ? 1 : counts.length - 1)) % counts.length;
-    setCount(counts[next]);
-    sizeRefs.current[next]?.focus();
   };
 
   return (
     <motion.article
       ref={ref}
-      data-card={product.slug}
+      data-card={options.map((o) => o.slug).join(" ")}
       className={`rs-card rs-tone-${product.tone}${isHighlighted ? " is-highlight" : ""}`}
       variants={cardVariants}
       style={reduce ? undefined : { rotateX: rotX, rotateY: rotY }}
@@ -186,35 +181,14 @@ export function ProductCard({ product }: { product: Product }) {
               <p className="rs-note">{product.note}</p>
             )}
 
-            {canBuy && counts.length > 1 && (
-              <div className="rs-sizes" role="radiogroup" aria-label="How many packs" style={{ ["--n" as string]: counts.length, ["--i" as string]: counts.indexOf(count) }}>
-                <span className="rs-sizes-pill" aria-hidden="true" />
-                {counts.map((n, i) => (
-                  <button
-                    key={n}
-                    ref={(el) => {
-                      sizeRefs.current[i] = el;
-                    }}
-                    type="button"
-                    role="radio"
-                    aria-checked={count === n}
-                    tabIndex={count === n ? 0 : -1}
-                    onClick={() => setCount(n)}
-                    onKeyDown={(e) => onSizeKey(e, i)}
-                  >
-                    {n === 1 ? "1 pack" : `${n} packs`}
-                    <small>{formatRupees(product.pricePaise * n)}</small>
-                  </button>
-                ))}
-              </div>
-            )}
+            {options.length > 1 && <PackPicker options={options} value={product} onChange={(o) => setPicked(o.id)} />}
 
             <div className="rs-card-foot">
               <p className="rs-price">
-                {formatRupees(total)}
-                {compareAt && <s>{formatRupees(compareAt * count)}</s>}
+                {formatRupees(product.pricePaise)}
+                {compareAt && <s>{formatRupees(compareAt)}</s>}
                 <small>
-                  {count > 1 ? `${formatRupees(product.pricePaise)} a pack` : product.sizeLabel}
+                  {options.length > 1 ? `${formatRupees(perPackPaise(product))} a pack` : product.sizeLabel}
                   {canBuy && freeDelivery ? " · ships free" : ""}
                 </small>
               </p>
@@ -225,7 +199,7 @@ export function ProductCard({ product }: { product: Product }) {
               ) : soldOut ? (
                 <span className="rs-btn rs-btn-sm rs-add-off">SOLD OUT</span>
               ) : (
-                <button type="button" className={`rs-btn rs-btn-sm rs-add${added ? " is-added" : ""}`} onClick={() => addToCart(count)}>
+                <button type="button" className={`rs-btn rs-btn-sm rs-add${added ? " is-added" : ""}`} onClick={addToCart}>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={added ? "added" : "add"}
@@ -316,7 +290,7 @@ export function ProductCard({ product }: { product: Product }) {
                 <FlipIcon /> Flip back
               </button>
               {canBuy && (
-                <button type="button" className="rs-btn rs-btn-sm rs-add-back" onClick={() => addToCart(1)}>
+                <button type="button" className="rs-btn rs-btn-sm rs-add-back" onClick={addToCart}>
                   ADD · {formatRupees(product.pricePaise)}
                 </button>
               )}

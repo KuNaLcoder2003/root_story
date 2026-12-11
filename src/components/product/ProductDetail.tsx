@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useStore } from "@/components/store";
@@ -8,13 +8,18 @@ import { Alert } from "@/components/ui";
 import { Arrow, Check, FlipIcon, ShieldIcon, Star, TruckIcon } from "@/components/landing/icons";
 import { EASE } from "@/components/landing/motion";
 import { NUTRIENTS, packFor, SERVING } from "@/components/landing/content";
+import { PackPicker } from "@/components/landing/PackPicker";
 import { formatRupees } from "@/lib/money";
-import { CATEGORY_LABEL } from "@/lib/products";
+import { CATEGORY_LABEL, perPackPaise } from "@/lib/products";
 import type { Product } from "@/lib/types";
+import { useWaitlist } from "./useWaitlist";
 
-export function ProductDetail({ product, userEmail }: { product: Product; userEmail: string | null }) {
+/** `options` are the flavour's Pack of 2 / 3 / 4 products; the page opens on `product` */
+export function ProductDetail({ product: opened, options = [opened], userEmail }: { product: Product; options?: Product[]; userEmail: string | null }) {
   const { add, openCart, totals, shippingRules } = useStore();
   const reduce = useReducedMotion();
+  const [picked, setPicked] = useState(opened.id);
+  const product = options.find((o) => o.id === picked) ?? opened;
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -30,7 +35,12 @@ export function ProductDetail({ product, userEmail }: { product: Product; userEm
   const image = product.images[active] ?? product.images[0];
   const compareAt = product.compareAtPaise && product.compareAtPaise > product.pricePaise ? product.compareAtPaise : null;
   const afterAdd = totals.subtotalPaise + product.pricePaise * qty;
-  const leftForFree = product.category === "box" || totals.freeDelivery ? 0 : Math.max(shippingRules.freeDeliveryFromPaise - afterAdd, 0);
+  const leftForFree = totals.freeDelivery ? 0 : Math.max(shippingRules.freeDeliveryFromPaise - afterAdd, 0);
+
+  const pickOption = (o: Product) => {
+    setPicked(o.id);
+    setQty(1);
+  };
 
   // Sticky add bar on phones once the main buy button scrolls away
   useEffect(() => {
@@ -141,8 +151,13 @@ export function ProductDetail({ product, userEmail }: { product: Product; userEm
           <p className="rs-pdp-price">
             {formatRupees(product.pricePaise)}
             {compareAt && <s>{formatRupees(compareAt)}</s>}
-            <small>/ {product.sizeLabel} · prices include GST</small>
+            <small>
+              / {product.sizeLabel}
+              {product.packCount > 1 ? ` · ${formatRupees(perPackPaise(product))} a pack` : ""} · prices include GST
+            </small>
           </p>
+
+          {options.length > 1 && <PackPicker options={options} value={product} onChange={pickOption} />}
 
           {comingSoon ? (
             <WaitlistForm product={product} userEmail={userEmail} />
@@ -293,33 +308,8 @@ export function ProductDetail({ product, userEmail }: { product: Product; userEm
 }
 
 function WaitlistForm({ product, userEmail }: { product: Product; userEmail: string | null }) {
-  const [email, setEmail] = useState(userEmail ?? "");
-  const [state, setState] = useState<"idle" | "busy" | "done" | "already">("idle");
-  const [error, setError] = useState("");
+  const { email, setEmail, state, error, submit } = useWaitlist(product.id, userEmail ?? "");
   const launch = product.launchAt ? new Date(product.launchAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : null;
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setState("busy");
-    try {
-      const res = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: product.id, email }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; alreadyJoined?: boolean };
-      if (!res.ok) {
-        setError(data.error ?? "Couldn't add you right now.");
-        setState("idle");
-        return;
-      }
-      setState(data.alreadyJoined ? "already" : "done");
-    } catch {
-      setError("You seem to be offline. Please try again.");
-      setState("idle");
-    }
-  };
 
   return (
     <section className="rs-waitlist rs-ticket" id="waitlist" aria-labelledby="waitlist-title">

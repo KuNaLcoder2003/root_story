@@ -24,9 +24,11 @@ Your project URL (`https://volskukapkqyxrivjube.supabase.co`) is already in `.en
    - `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key (or `sb_secret_…`). **Server-only, never share or commit it.**
 2. **Database.** Supabase → SQL Editor → New query. Paste and run, in order:
    1. `supabase/migrations/0001_init.sql` (tables, security rules, storage bucket, payment functions)
-   2. `supabase/seed.sql` (the 15 starter products)
+   2. `supabase/migrations/0002_snack_range.sql` (the jowar puffs category and spinach colour)
+   3. `supabase/migrations/0003_pack_options.sql` (pack counts for Pack of 2 / 3 / 4)
+   4. `supabase/seed.sql` (the 13 starter products: 3 flavours in packs of 2, 3 and 4, plus 4 combos)
 
-   Both are safe to run again.
+   All are safe to run again.
 3. **Auth URLs.** Supabase → Authentication → URL Configuration:
    - Site URL: `http://localhost:3000` (your real domain later)
    - Redirect URLs: add `http://localhost:3000/auth/callback` (and `https://YOUR-DOMAIN/auth/callback` later)
@@ -121,6 +123,7 @@ src/
     catalog-seed.json       starter products: demo mode AND the database seed
 supabase/
   migrations/0001_init.sql  schema, security rules, storage, functions
+  migrations/0002, 0003     snack range, pack options
   seed.sql                  generated from catalog-seed.json (npm run db:seed-sql)
 tests/db/                   database security tests
 e2e/                        Playwright tests
@@ -130,7 +133,9 @@ e2e/                        Playwright tests
 - Page copy (FAQs, announcements, Made in Jaipur, reviews): `src/components/landing/content.ts`
 - Colours and fonts: the top of `src/app/globals.css`
 - Delivery fee and free-delivery threshold: `SHIPPING_FEE_RUPEES`, `FREE_DELIVERY_FROM_RUPEES` in `.env.local`
-- Products, prices, stock, photos: in `/admin`
+- Products, prices, stock, photos: in `/admin`. Each pack size is its own product; snacks with the same name, tag and category show as one card with a Pack of 2 / 3 / 4 picker
+- What's inside each combo (used by build-your-own-box): `COMBO_CONTENTS` in `src/components/landing/content.ts`
+- Coming soon section on the home page: set a product's status to Coming soon in `/admin`
 
 ## Not in this MVP (good next steps)
 

@@ -29,6 +29,7 @@ function toRow(p: ProductInput) {
     note: p.note,
     description: p.description,
     size_label: p.sizeLabel,
+    pack_count: p.packCount,
     price_paise: p.pricePaise,
     compare_at_paise: p.compareAtPaise,
     stock: p.stock,

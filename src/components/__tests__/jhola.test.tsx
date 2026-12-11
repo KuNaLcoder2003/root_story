@@ -9,8 +9,9 @@ import { lineFromProduct } from "@/lib/cart";
 import { demoCatalog } from "@/lib/products";
 
 const catalog = demoCatalog();
-const edamame = catalog.find((p) => p.slug === "edamame-beans-masala")!; // ₹149
-const jowar = catalog.find((p) => p.slug === "jowar-puffs-desi-poppers")!; // ₹99
+const edamame = catalog.find((p) => p.slug === "edamame-beans-masala")!; // pack of 2, ₹449
+const edamameOptions = catalog.filter((p) => p.category === "edamame"); // packs of 2, 3 and 4
+const jowar = catalog.find((p) => p.slug === "jowar-puffs-desi-poppers")!; // pack of 2, ₹399
 const comingSoon = { ...jowar, id: "next-flavour", slug: "next-flavour", name: "Next Flavour", status: "waitlist" as const };
 
 function seedJhola(lines: ReturnType<typeof lineFromProduct>[]) {
@@ -31,13 +32,13 @@ describe("Jhola page", () => {
     expect(await screen.findByText("Your jhola is empty")).toBeInTheDocument();
   });
 
-  it("totals the saved jhola and charges delivery under ₹399", async () => {
+  it("totals the saved jhola and charges delivery under ₹999", async () => {
     seedJhola([lineFromProduct(jowar, 2)]);
     renderWithStore(<JholaPage />);
     const summary = await screen.findByRole("complementary", { name: "Order summary" });
-    expect(within(summary).getByText("₹198")).toBeInTheDocument();
+    expect(within(summary).getByText("₹798")).toBeInTheDocument();
     expect(within(summary).getByText("₹49")).toBeInTheDocument(); // delivery
-    expect(within(summary).getByText("₹247")).toBeInTheDocument();
+    expect(within(summary).getByText("₹847")).toBeInTheDocument();
     expect(screen.getByText(/₹201 more for free delivery/)).toBeInTheDocument();
   });
 
@@ -46,7 +47,7 @@ describe("Jhola page", () => {
     renderWithStore(<JholaPage />);
     await userEvent.click(await screen.findByRole("button", { name: `One more ${edamame.name}` }));
     const summary = screen.getByRole("complementary", { name: "Order summary" });
-    await waitFor(() => expect(within(summary).getAllByText("₹447")).toHaveLength(2));
+    await waitFor(() => expect(within(summary).getAllByText("₹1,347")).toHaveLength(2));
     expect(within(summary).getByText("Free")).toBeInTheDocument();
     expect(screen.getByText("Free delivery unlocked")).toBeInTheDocument();
   });
@@ -85,17 +86,20 @@ describe("Product card", () => {
     expect(screen.getByRole("link", { name: /JOIN WAITLIST/ })).toHaveAttribute("href", `/products/${comingSoon.slug}#waitlist`);
   });
 
-  it("adds the picked number of packs", async () => {
+  it("adds the picked pack option at its own price", async () => {
     renderWithStore(
       <>
-        <ProductCard product={edamame} />
+        <ProductCard product={edamame} options={edamameOptions} />
         <JholaPage />
       </>,
     );
-    await userEvent.click(screen.getByRole("radio", { name: /3 packs/ }));
-    expect(screen.getByText(/₹149 a pack/)).toBeInTheDocument();
+    expect(screen.getByText(/₹225 a pack/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: /Pack of 3/ }));
+    expect(screen.getByRole("radio", { name: /Pack of 3/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText(/₹180 a pack/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /ADD TO JHOLA/ }));
-    expect(await screen.findByText("3 items, ready when you are.")).toBeInTheDocument();
+    expect(await screen.findByText("1 item, ready when you are.")).toBeInTheDocument();
+    expect(screen.getByText(/Pack of 3 · 300g/)).toBeInTheDocument();
   });
 
   it("shows sold out when stock runs out", () => {
@@ -124,7 +128,14 @@ describe("Product page", () => {
     expect(screen.getByRole("heading", { level: 1, name: edamame.name })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Back of the pack" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "One more" }));
-    expect(screen.getByRole("button", { name: /ADD TO JHOLA · ₹298/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /ADD TO JHOLA · ₹898/ })).toBeInTheDocument();
+  });
+
+  it("switches between pack options", async () => {
+    renderWithStore(<ProductDetail product={edamame} options={edamameOptions} userEmail={null} />);
+    await userEvent.click(screen.getByRole("radio", { name: /Pack of 4/ }));
+    expect(screen.getByRole("button", { name: /ADD TO JHOLA · ₹649/ })).toBeInTheDocument();
+    expect(screen.getByText(/₹162 a pack/)).toBeInTheDocument();
   });
 
   it("offers the waitlist, not checkout, for coming-soon products", () => {

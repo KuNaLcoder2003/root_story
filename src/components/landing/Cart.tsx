@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { EASE } from "./motion";
-import { PACKS, TRIO_SLUG } from "./content";
+import { PACKS, packFor, TRIO_SLUG } from "./content";
 import { Arrow, Check, CloseIcon, ShieldIcon, TruckIcon } from "./icons";
 import { useScrollLock, useStore } from "@/components/store";
 import { formatRupees } from "@/lib/money";
-import { isSnack } from "@/lib/products";
+import { groupFamilies, isBuyable, isSnack } from "@/lib/products";
 
 /* ---------- Free-delivery meter (shared by the drawer and the jhola page) ---------- */
 
@@ -73,12 +73,15 @@ export function CartLineRow({ id }: { id: string }) {
   );
 }
 
-/* ---------- "Add this too": snacks not in the jhola yet ---------- */
+/* ---------- "Add this too": flavours not in the jhola yet, smallest pack first ---------- */
 
 export function CrossSell({ max = 1, title }: { max?: number; title?: string }) {
   const { catalog, lines, totals, add } = useStore();
   const inJhola = new Set(lines.map((l) => l.productId));
-  const picks = catalog.filter((p) => isSnack(p.category) && p.status === "live" && p.stock > 0 && !inJhola.has(p.id)).slice(0, max);
+  const picks = groupFamilies(catalog)
+    .filter((f) => isSnack(f.lead.category) && isBuyable(f.lead) && !f.options.some((o) => inJhola.has(o.id)))
+    .map((f) => f.lead)
+    .slice(0, max);
   if (lines.length === 0 || picks.length === 0) return null;
   return (
     <div className="rs-cross">
@@ -97,12 +100,12 @@ export function CrossSell({ max = 1, title }: { max?: number; title?: string }) 
               <span className="rs-cart-line-img">{p.images[0] && <img src={p.images[0].url} alt="" />}</span>
               <p>
                 <b>
-                  Add {PACKS[p.slug]?.short ?? p.name}
+                  Add {packFor(p.slug)?.short ?? p.name}
                   {p.tag ? ` · ${p.tag}` : ""}?
                 </b>
                 {totals.remainingForFreePaise > 0
-                  ? `Gets you ${formatRupees(Math.min(p.pricePaise, totals.remainingForFreePaise))} closer to free delivery.`
-                  : PACKS[p.slug]?.claims[0] ?? p.note}
+                  ? `A pack of ${p.packCount} gets you ${formatRupees(Math.min(p.pricePaise, totals.remainingForFreePaise))} closer to free delivery.`
+                  : (packFor(p.slug)?.claims[0] ?? p.note)}
               </p>
               <button type="button" className="rs-btn rs-btn-sm" onClick={() => add(p)} aria-label={`Add ${p.name} to your jhola`}>
                 + {formatRupees(p.pricePaise)}

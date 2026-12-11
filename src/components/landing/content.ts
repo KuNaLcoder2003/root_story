@@ -96,9 +96,22 @@ export const PACKS: Record<string, PackInfo> = {
   },
 };
 
-export function packFor(slug: string): PackInfo | undefined {
-  return PACKS[slug];
+/** Pack options share their flavour's slug plus a suffix: edamame-beans-masala-pack-of-3 → edamame-beans-masala */
+export function flavourSlug(slug: string): string {
+  return slug.replace(/-pack-of-\d+$/, "");
 }
+
+export function packFor(slug: string): PackInfo | undefined {
+  return PACKS[slug] ?? PACKS[flavourSlug(slug)];
+}
+
+/** What's inside each combo, by flavour slug; build-your-own-box matches a mix to one of these */
+export const COMBO_CONTENTS: Record<string, string[]> = {
+  "edamame-jowar-combo": ["edamame-beans-masala", "jowar-puffs-desi-poppers"],
+  "edamame-spinach-combo": ["edamame-beans-masala", "spinach-chips-leaf-on-fire"],
+  "jowar-spinach-combo": ["jowar-puffs-desi-poppers", "spinach-chips-leaf-on-fire"],
+  [TRIO_SLUG]: ["edamame-beans-masala", "spinach-chips-leaf-on-fire", "jowar-puffs-desi-poppers"],
+};
 
 /* ---------- Back of the pack comparison ---------- */
 
@@ -152,6 +165,7 @@ export const FAQS: { q: string; a: string }[] = [
   { q: "Are they fried?", a: "Edamame Beans are roasted and Jowar Puffs are puffed, not fried. [Confirm how Spinach Chips are cooked.] None of them use palm oil or maida." },
   { q: "What about allergens?", a: "Edamame Beans contain soy and may contain traces of tree nuts. Spinach Chips and Jowar Puffs are packed in a facility that handles wheat, soyabean, mustard, peanuts and tree nuts." },
   { q: "How long do they stay fresh?", a: "Best before 6 months from manufacture. Store in a cool, dry place and reseal after opening. Or just finish it." },
+  { q: "Can I buy just one pack?", a: "The smallest order is two packs. Pick a pack of 2, 3 or 4 of one flavour, a two-flavour combo or Try All 3, or mix your own box. Bigger packs work out cheaper per pack." },
   { q: "How fast do you deliver?", a: "Orders ship within 24 hours. Delivery inside Jaipur takes [X days]; the rest of India takes [X to Y days]." },
   { q: "How do I track my order?", a: "Open Track order in the footer and enter your order number and email, or see every order under Account → Orders." },
   { q: "What if my pack arrives damaged?", a: `Send your order ID and a photo to ${CONTACT.email} or WhatsApp ${CONTACT.whatsapp} within 24 hours of delivery, and we'll replace it.` },

@@ -15,7 +15,7 @@ export const getShopProducts = cache(async (): Promise<Product[]> => {
     .order("sort_order");
   if (error) {
     console.error(
-      `getShopProducts: ${error.message}. Check NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local and that supabase/migrations/0001_init.sql and supabase/seed.sql have been run.`,
+      `getShopProducts: ${error.message}. Check NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local and that every file in supabase/migrations (0001 to 0003) and supabase/seed.sql have been run.`,
     );
     return [];
   }

@@ -116,6 +116,7 @@ export const productSchema = z.object({
   note: z.string().trim().max(240).default(""),
   description: z.string().trim().max(4000).default(""),
   sizeLabel: z.string().trim().max(40).default(""),
+  packCount: z.coerce.number().int("Packs must be a whole number").min(1, "At least 1 pack").max(12, "Up to 12 packs").default(1),
   pricePaise: rupees,
   compareAtPaise: z.union([z.literal("").transform(() => null), rupees]).nullable().default(null),
   stock: z.coerce.number().int("Stock must be a whole number").min(0).max(100000),

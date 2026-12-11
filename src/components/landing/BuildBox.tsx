@@ -3,27 +3,43 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Magnetic, Reveal, SectionHeading, EASE } from "./motion";
-import { packFor } from "./content";
+import { COMBO_CONTENTS, flavourSlug, packFor } from "./content";
 import { Check, Lockup } from "./icons";
 import { useStore } from "@/components/store";
 import { formatRupees } from "@/lib/money";
+import { isBuyable, type ProductFamily } from "@/lib/products";
 import type { Product } from "@/lib/types";
 
-/* Build your crunch box: packs drop into the crate as you add them, a meter
-   shows how close the jhola is to free delivery, and the whole mix goes in
-   with one tap. The crate rises and rotates with scroll; the panel's corners
-   settle as it arrives. */
+/* Build your crunch box: packs drop into the crate as you add them. A box is
+   any two packs, one of each flavour, or up to four of one flavour, so every
+   mix is one of the shop's own packs or combos and is charged that price.
+   A meter shows how close the jhola is to free delivery. The crate rises and
+   rotates with scroll; the panel's corners settle as it arrives. */
 
-const SLOTS = 6;
-const MAX_PACKS = 12;
+const MAX_PACKS = 4;
 
-export function BuildBox({ products, starter }: { products: Product[]; starter: Product | null }) {
+/** The pack option or combo a mix of flavours adds up to, if the shop sells it */
+function boxFor(flavours: string[], families: Map<string, ProductFamily>, combos: Product[]): Product | null {
+  if (flavours.length < 2) return null;
+  const kinds = [...new Set(flavours)].sort();
+  if (kinds.length === 1) return families.get(kinds[0])?.options.find((o) => o.packCount === flavours.length && isBuyable(o)) ?? null;
+  // Mixed boxes hold one pack of each flavour in them
+  if (kinds.length !== flavours.length) return null;
+  const wanted = kinds.join("|");
+  return combos.find((c) => isBuyable(c) && [...(COMBO_CONTENTS[c.slug] ?? [])].sort().join("|") === wanted) ?? null;
+}
+
+export function BuildBox({ families, combos }: { families: ProductFamily[]; combos: Product[] }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const { addMany, add, totals, shippingRules } = useStore();
+  const { add, totals, shippingRules } = useStore();
   const uid = useRef(0);
-  // Start with one of each, the most common first order
-  const [order, setOrder] = useState(() => products.map((p) => ({ key: uid.current++, id: p.id })));
+  const byFlavour = new Map(families.map((f) => [flavourSlug(f.lead.slug), f]));
+  // Start with one of each, the most common first order, when that box is for sale
+  const [picks, setPicks] = useState(() => {
+    const all = [...byFlavour.keys()];
+    return boxFor(all, byFlavour, combos) ? all.map((flavour) => ({ key: uid.current++, flavour })) : [];
+  });
   const [added, setAdded] = useState(false);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -32,29 +48,30 @@ export function BuildBox({ products, starter }: { products: Product[]; starter: 
   const crateRotate = useTransform(p, [0, 1], [-6, 4]);
   const panelRadius = useTransform(p, [0, 0.35], [80, 36]);
 
-  const byId = new Map(products.map((x) => [x.id, x]));
-  const count = (id: string) => order.filter((o) => o.id === id).length;
-  const subtotal = order.reduce((s, o) => s + (byId.get(o.id)?.pricePaise ?? 0), 0);
-  const withJhola = totals.subtotalPaise + subtotal;
+  const flavours = picks.map((x) => x.flavour);
+  const box = boxFor(flavours, byFlavour, combos);
+  const count = (flavour: string) => flavours.filter((f) => f === flavour).length;
+  // The first pack can be anything; after that, only adds that still make a box
+  const canAdd = (flavour: string) => flavours.length < MAX_PACKS && (flavours.length === 0 || boxFor([...flavours, flavour], byFlavour, combos) !== null);
+  const withJhola = totals.subtotalPaise + (box?.pricePaise ?? 0);
   const left = Math.max(shippingRules.freeDeliveryFromPaise - withJhola, 0);
   const progress = Math.min(withJhola / shippingRules.freeDeliveryFromPaise, 1);
-  const starterLive = starter?.status === "live" && starter.stock > 0 ? starter : null;
 
-  const plus = (id: string) => setOrder((o) => (o.length >= MAX_PACKS ? o : [...o, { key: uid.current++, id }]));
-  const minus = (id: string) =>
-    setOrder((o) => {
-      const i = o.map((x) => x.id).lastIndexOf(id);
+  const plus = (flavour: string) => canAdd(flavour) && setPicks((o) => [...o, { key: uid.current++, flavour }]);
+  const minus = (flavour: string) =>
+    setPicks((o) => {
+      const i = o.map((x) => x.flavour).lastIndexOf(flavour);
       return i < 0 ? o : [...o.slice(0, i), ...o.slice(i + 1)];
     });
 
   const addBox = () => {
-    if (!order.length) return;
-    addMany(products.map((product) => ({ product, quantity: count(product.id) })).filter((i) => i.quantity > 0));
+    if (!box) return;
+    add(box);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2000);
   };
 
-  if (products.length === 0) return null;
+  if (families.length === 0) return null;
 
   return (
     <section className="rs-section rs-section-wide" id="box" ref={ref} aria-labelledby="box-title">
@@ -65,23 +82,23 @@ export function BuildBox({ products, starter }: { products: Product[]; starter: 
               <div className="rs-crate rs-ticket">
                 <div className="rs-crate-head">
                   <span>
-                    {order.length <= SLOTS ? `${order.length} of ${SLOTS} packs` : `${order.length} packs`}
+                    {picks.length} of {MAX_PACKS} packs
                   </span>
                   <Lockup />
                 </div>
                 <ul className="rs-slots" aria-label="Packs in your box">
-                  {Array.from({ length: SLOTS }, (_, i) => {
-                    const item = order[i];
-                    const product = item && byId.get(item.id);
+                  {Array.from({ length: MAX_PACKS }, (_, i) => {
+                    const item = picks[i];
+                    const pack = item && byFlavour.get(item.flavour)?.lead;
                     return (
-                      <li key={i} className={`rs-slot${product ? " is-filled" : ""}`}>
+                      <li key={i} className={`rs-slot${pack ? " is-filled" : ""}`}>
                         <AnimatePresence initial={false}>
-                          {product && (
+                          {pack && (
                             <motion.img
                               key={item.key}
                               className="rs-pack-shot"
-                              src={product.images[0]?.url}
-                              alt={product.name}
+                              src={pack.images[0]?.url}
+                              alt={pack.name}
                               initial={reduce ? false : { y: -60, rotate: -18, scale: 0.6, opacity: 0 }}
                               animate={{ y: 0, rotate: 0, scale: 1, opacity: 1 }}
                               exit={{ y: -30, scale: 0.7, opacity: 0, transition: { duration: 0.2 } }}
@@ -89,25 +106,11 @@ export function BuildBox({ products, starter }: { products: Product[]; starter: 
                             />
                           )}
                         </AnimatePresence>
-                        {!product && <span className="rs-slot-plus" aria-hidden="true">+</span>}
+                        {!pack && <span className="rs-slot-plus" aria-hidden="true">+</span>}
                       </li>
                     );
                   })}
                 </ul>
-                <AnimatePresence>
-                  {order.length > SLOTS && (
-                    <motion.span
-                      key="more"
-                      className="rs-more-chip"
-                      initial={{ scale: 0.6, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.6, opacity: 0 }}
-                      transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                    >
-                      +{order.length - SLOTS} more
-                    </motion.span>
-                  )}
-                </AnimatePresence>
               </div>
             </div>
           </motion.div>
@@ -119,24 +122,23 @@ export function BuildBox({ products, starter }: { products: Product[]; starter: 
           </Reveal>
           <SectionHeading id="box-title" lines={["Build your", "crunch box."]} />
           <Reveal as="p" className="rs-lead" delay={0.2}>
-            Mix any flavours and add the lot in one go. Free delivery above {formatRupees(shippingRules.freeDeliveryFromPaise)}.
+            Any two packs, one of each flavour, or up to four of one. Free delivery above {formatRupees(shippingRules.freeDeliveryFromPaise)}.
           </Reveal>
 
           <ul className="rs-box-rows">
-            {products.map((product) => {
-              const n = count(product.id);
+            {families.map((family) => {
+              const flavour = flavourSlug(family.lead.slug);
+              const lead = family.lead;
+              const n = count(flavour);
               return (
-                <li key={product.id} className={`rs-box-row rs-tone-${product.tone}`}>
-                  <span className="rs-box-thumb">{product.images[0] && <img className="rs-pack-shot" src={product.images[0].url} alt="" />}</span>
+                <li key={family.key} className={`rs-box-row rs-tone-${lead.tone}`}>
+                  <span className="rs-box-thumb">{lead.images[0] && <img className="rs-pack-shot" src={lead.images[0].url} alt="" />}</span>
                   <span className="rs-box-name">
-                    {packFor(product.slug)?.short ?? product.name}
-                    <small>
-                      {product.tag ? `${product.tag} · ` : ""}
-                      {formatRupees(product.pricePaise)}
-                    </small>
+                    {packFor(lead.slug)?.short ?? lead.name}
+                    {lead.tag && <small>{lead.tag}</small>}
                   </span>
-                  <span className="rs-qty" role="group" aria-label={`${product.name} in your box`}>
-                    <button type="button" onClick={() => minus(product.id)} disabled={n === 0} aria-label={`One less ${product.name}`}>
+                  <span className="rs-qty" role="group" aria-label={`${lead.name} in your box`}>
+                    <button type="button" onClick={() => minus(flavour)} disabled={n === 0} aria-label={`One less ${lead.name}`}>
                       −
                     </button>
                     <span className="rs-qty-wrap">
@@ -154,12 +156,7 @@ export function BuildBox({ products, starter }: { products: Product[]; starter: 
                         </motion.span>
                       </AnimatePresence>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => plus(product.id)}
-                      disabled={order.length >= MAX_PACKS || n >= product.stock}
-                      aria-label={`One more ${product.name}`}
-                    >
+                    <button type="button" onClick={() => plus(flavour)} disabled={!canAdd(flavour)} aria-label={`One more ${lead.name}`}>
                       +
                     </button>
                   </span>
@@ -167,6 +164,18 @@ export function BuildBox({ products, starter }: { products: Product[]; starter: 
               );
             })}
           </ul>
+
+          <p className="rs-box-summary" aria-live="polite">
+            {box ? (
+              <>
+                Your box: <b>{box.name}</b> · {box.sizeLabel}
+              </>
+            ) : picks.length === 1 ? (
+              "Add one more: the smallest box is two packs."
+            ) : (
+              "Tap + to drop packs into your box."
+            )}
+          </p>
 
           <div className="rs-box-meter" aria-live="polite">
             <p>
@@ -185,7 +194,7 @@ export function BuildBox({ products, starter }: { products: Product[]; starter: 
           </div>
 
           <div className="rs-box-buy">
-            <Magnetic className="rs-btn" onClick={addBox} ariaLabel={order.length ? undefined : "Add packs to your box first"}>
+            <Magnetic className="rs-btn" onClick={addBox} ariaLabel={box ? undefined : "Add at least two packs to your box first"}>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={added ? "y" : "n"}
@@ -199,19 +208,16 @@ export function BuildBox({ products, starter }: { products: Product[]; starter: 
                     <>
                       IN YOUR JHOLA <Check />
                     </>
-                  ) : order.length ? (
-                    `ADD ${order.length} ${order.length === 1 ? "PACK" : "PACKS"} · ${formatRupees(subtotal)}`
+                  ) : box ? (
+                    `ADD ${picks.length} PACKS · ${formatRupees(box.pricePaise)}`
+                  ) : picks.length === 1 ? (
+                    "PICK ONE MORE"
                   ) : (
                     "PICK SOME PACKS"
                   )}
                 </motion.span>
               </AnimatePresence>
             </Magnetic>
-            {starterLive && (
-              <button type="button" className="rs-link" onClick={() => add(starterLive)}>
-                OR GRAB TRY ALL 3 · {formatRupees(starterLive.pricePaise)}
-              </button>
-            )}
           </div>
         </div>
       </motion.div>

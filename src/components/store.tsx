@@ -27,8 +27,6 @@ interface Store {
   shippingRules: ShippingRules;
   ready: boolean;
   add: (product: Product, quantity?: number) => void;
-  /** Adds several products with one toast (the build-a-box builder) */
-  addMany: (items: { product: Product; quantity: number }[]) => void;
   setQty: (productId: string, qty: number) => void;
   clear: () => void;
   cartOpen: boolean;
@@ -130,17 +128,6 @@ export function StoreProvider({
     [notify],
   );
 
-  const addMany = useCallback(
-    (items: { product: Product; quantity: number }[]) => {
-      const live = items.filter((i) => i.product.status === "live" && i.quantity > 0);
-      if (live.length === 0) return;
-      setLines((l) => live.reduce((cart, i) => addLine(cart, lineFromProduct(i.product, i.quantity)), l));
-      const packs = live.reduce((n, i) => n + i.quantity, 0);
-      notify(`${packs} ${packs === 1 ? "pack" : "packs"} added to your jhola`);
-    },
-    [notify],
-  );
-
   const setQty = useCallback((productId: string, qty: number) => setLines((l) => setQuantity(l, productId, qty)), []);
   const clear = useCallback(() => setLines([]), []);
 
@@ -156,7 +143,7 @@ export function StoreProvider({
       window.clearTimeout(highlightTimer.current);
       highlightTimer.current = window.setTimeout(() => setHighlight(null), 2600);
       // Straight to the card when it's already on screen; otherwise to the shop
-      const card = document.querySelector(`[data-card="${p.slug}"]`) ?? document.getElementById("shop");
+      const card = document.querySelector(`[data-card~="${p.slug}"]`) ?? document.getElementById("shop");
       card?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: card.id === "shop" ? "start" : "center" });
     },
     [router],
@@ -171,7 +158,7 @@ export function StoreProvider({
   );
 
   const totals = useMemo(
-    () => computeTotals(lines.map((l) => ({ unitPricePaise: l.unitPricePaise, quantity: l.quantity, category: l.category })), shippingRules),
+    () => computeTotals(lines.map((l) => ({ unitPricePaise: l.unitPricePaise, quantity: l.quantity })), shippingRules),
     [lines, shippingRules],
   );
 
@@ -182,7 +169,6 @@ export function StoreProvider({
     shippingRules,
     ready,
     add,
-    addMany,
     setQty,
     clear,
     cartOpen,

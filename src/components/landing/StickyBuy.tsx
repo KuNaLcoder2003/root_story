@@ -56,7 +56,7 @@ export function StickyBuy({ starter, watch = "top" }: { starter: Product | null;
                   <small>
                     {formatRupees(starterLive.pricePaise)}
                     {starterLive.compareAtPaise && starterLive.compareAtPaise > starterLive.pricePaise && <s>{formatRupees(starterLive.compareAtPaise)}</s>} · one of
-                    each, ships free
+                    each flavour
                   </small>
                 </>
               )

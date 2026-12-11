@@ -20,7 +20,7 @@ describe("parseProductCsv", () => {
     const r = parseProductCsv(CSV_TEMPLATE);
     expect(r.errors).toEqual([]);
     expect(r.rows).toHaveLength(1);
-    expect(r.rows[0].product).toMatchObject({ slug: "jowar-puffs", category: "puffs", status: "waitlist", pricePaise: 9900, facts: [["Fibre per 100g", "12.6g"], ["Palm oil", "None"]] });
+    expect(r.rows[0].product).toMatchObject({ slug: "jowar-puffs", category: "puffs", status: "waitlist", pricePaise: 39900, packCount: 2, facts: [["Fibre per 100g", "12.6g"], ["Palm oil", "None"]] });
     expect(r.rows[0].imageUrl).toBe("https://example.com/jowar-puffs.jpg");
   });
   it("reports row errors with line numbers and keeps good rows", () => {

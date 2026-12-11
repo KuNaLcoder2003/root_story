@@ -6,7 +6,7 @@ import { CatalogBridge } from "@/components/store";
 import { getSessionUser } from "@/lib/auth";
 import { getShopProducts } from "@/lib/data/catalog";
 import { isSupabaseConfigured } from "@/lib/env";
-import { isSnack } from "@/lib/products";
+import { groupFamilies, isSnack } from "@/lib/products";
 
 // Prices, stock and sessions change constantly: always render fresh
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function ShopLayout({ children }: { children: ReactNode }) {
   const [user, products] = await Promise.all([getSessionUser(), getShopProducts()]);
   const live = products.filter((p) => p.status === "live" && (isSnack(p.category) || p.category === "box"));
-  const shopLinks = live.map((p) => ({ label: p.tag && p.category !== "box" ? `${p.name} · ${p.tag}` : p.name, href: `/products/${p.slug}` }));
+  const shopLinks = groupFamilies(live).map(({ lead: p }) => ({ label: p.tag && p.category !== "box" ? `${p.name} · ${p.tag}` : p.name, href: `/products/${p.slug}` }));
   return (
     <>
       <a className="rs-skip" href="#main">

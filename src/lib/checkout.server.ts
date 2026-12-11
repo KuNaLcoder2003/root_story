@@ -3,7 +3,6 @@ import { computeTotals, type ShippingRules } from "./pricing";
 import { mapAddressRow, toShippingAddress, type AddressRow } from "./mappers";
 import { createRazorpayOrder, type RazorpayOrder } from "./razorpay";
 import type { CheckoutInput } from "./validation";
-import type { Category } from "./types";
 
 /* Creates an order from a jhola. Everything is re-read from the database:
    prices, stock and the address. Nothing the browser sends about money is trusted. */
@@ -37,7 +36,6 @@ interface ProductForCheckout {
   id: string;
   slug: string;
   name: string;
-  category: Category;
   status: string;
   stock: number;
   price_paise: number;
@@ -67,7 +65,7 @@ export async function createCheckout(
 
   const { data: products, error: prodErr } = await db
     .from("products")
-    .select("id, slug, name, category, status, stock, price_paise, size_label, product_images(path, position)")
+    .select("id, slug, name, status, stock, price_paise, size_label, product_images(path, position)")
     .in("id", [...qty.keys()]);
   if (prodErr) throw new CheckoutError("Could not load products", 500);
 
@@ -86,7 +84,7 @@ export async function createCheckout(
     return { p, quantity, image };
   });
   const totals = computeTotals(
-    lines.map((l) => ({ unitPricePaise: l.p.price_paise, quantity: l.quantity, category: l.p.category })),
+    lines.map((l) => ({ unitPricePaise: l.p.price_paise, quantity: l.quantity })),
     deps.shipping,
   );
 

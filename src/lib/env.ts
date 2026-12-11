@@ -30,7 +30,7 @@ function rupeesToPaise(value: string | undefined, fallbackRupees: number): numbe
 
 export function getShippingConfig() {
   return {
-    freeDeliveryFromPaise: rupeesToPaise(process.env.FREE_DELIVERY_FROM_RUPEES, 399),
+    freeDeliveryFromPaise: rupeesToPaise(process.env.FREE_DELIVERY_FROM_RUPEES, 999),
     shippingFeePaise: rupeesToPaise(process.env.SHIPPING_FEE_RUPEES, 49),
   };
 }

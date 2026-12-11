@@ -15,6 +15,7 @@ export interface ProductRow {
   note: string;
   description: string;
   size_label: string;
+  pack_count?: number | null;
   price_paise: number;
   compare_at_paise: number | null;
   stock: number;
@@ -27,7 +28,7 @@ export interface ProductRow {
 }
 
 export const PRODUCT_SELECT =
-  "id, slug, name, category, status, tag, tone, note, description, size_label, price_paise, compare_at_paise, stock, rating, ingredients, facts, launch_at, sort_order, product_images(path, alt, position)";
+  "id, slug, name, category, status, tag, tone, note, description, size_label, pack_count, price_paise, compare_at_paise, stock, rating, ingredients, facts, launch_at, sort_order, product_images(path, alt, position)";
 
 function parseFacts(raw: unknown): [string, string][] {
   if (!Array.isArray(raw)) return [];
@@ -52,6 +53,7 @@ export function mapProductRow(row: ProductRow, supabaseUrl: string): Product {
     note: row.note ?? "",
     description: row.description ?? "",
     sizeLabel: row.size_label ?? "",
+    packCount: row.pack_count ?? 1,
     pricePaise: row.price_paise,
     compareAtPaise: row.compare_at_paise,
     stock: row.stock,
@@ -103,4 +105,36 @@ export const STATUS_LABEL: Record<ProductStatus, string> = {
 
 export function isSnack(category: Category): boolean {
   return category === "edamame" || category === "chips" || category === "puffs";
+}
+
+export function isBuyable(p: Product): boolean {
+  return p.status === "live" && p.stock > 0;
+}
+
+/** One listing on the site: a flavour with its Pack of 2 / 3 / 4 options, or a single combo */
+export interface ProductFamily {
+  key: string;
+  /** The option a listing opens on: the smallest pack that can be bought */
+  lead: Product;
+  /** Fewest packs first */
+  options: Product[];
+}
+
+/** Snack options with the same category, name and flavour tag are one family; combos stand alone */
+export function groupFamilies(products: Product[]): ProductFamily[] {
+  const groups = new Map<string, Product[]>();
+  for (const p of products) {
+    const key = isSnack(p.category) ? [p.category, p.name, p.tag].map((s) => s.trim().toLowerCase()).join("|") : p.id;
+    groups.set(key, [...(groups.get(key) ?? []), p]);
+  }
+  return [...groups].map(([key, list]) => {
+    const options = [...list].sort((a, b) => a.packCount - b.packCount || a.sortOrder - b.sortOrder);
+    const lead = options.find(isBuyable) ?? options.find((p) => p.status === "live") ?? options[0];
+    return { key, lead, options };
+  });
+}
+
+/** Price of one 100g pack inside an option, to the nearest rupee */
+export function perPackPaise(p: Product): number {
+  return Math.round(p.pricePaise / Math.max(p.packCount, 1) / 100) * 100;
 }

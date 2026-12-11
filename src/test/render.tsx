@@ -21,7 +21,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-export const RULES = { freeDeliveryFromPaise: 39900, shippingFeePaise: 4900 };
+export const RULES = { freeDeliveryFromPaise: 99900, shippingFeePaise: 4900 };
 
 export function renderWithStore(ui: ReactNode) {
   return render(<StoreProvider shippingRules={RULES}>{ui}</StoreProvider>);

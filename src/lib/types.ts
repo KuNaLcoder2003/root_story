@@ -40,6 +40,8 @@ export interface Product {
   note: string;
   description: string;
   sizeLabel: string;
+  /** How many 100g packs this option holds (2, 3 or 4 for snacks; 1 for the old range) */
+  packCount: number;
   pricePaise: number;
   compareAtPaise: number | null;
   stock: number;

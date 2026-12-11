@@ -7,7 +7,7 @@ import { resolveImageUrl, checkImageFile, storagePathFor } from "./images";
 import { gstBreakdown } from "./invoice";
 import { adminNextStatuses, canTransition, isPaid, isPayable, trackingProgress } from "./order-status";
 
-const rules = { freeDeliveryFromPaise: 39900, shippingFeePaise: 4900 };
+const rules = { freeDeliveryFromPaise: 99900, shippingFeePaise: 4900 };
 
 describe("money", () => {
   it("formats rupees with Indian grouping", () => {
@@ -24,25 +24,19 @@ describe("money", () => {
 
 describe("computeTotals", () => {
   it("charges shipping below the free-delivery threshold", () => {
-    const t = computeTotals([{ unitPricePaise: 4900, quantity: 2, category: "edamame" }], rules);
-    expect(t).toMatchObject({ subtotalPaise: 9800, shippingPaise: 4900, totalPaise: 14700, freeDelivery: false, remainingForFreePaise: 30100, itemCount: 2 });
+    const t = computeTotals([{ unitPricePaise: 44900, quantity: 2 }], rules);
+    expect(t).toMatchObject({ subtotalPaise: 89800, shippingPaise: 4900, totalPaise: 94700, freeDelivery: false, remainingForFreePaise: 10100, itemCount: 2 });
   });
   it("is free at exactly the threshold", () => {
-    const t = computeTotals([{ unitPricePaise: 39900, quantity: 1, category: "creamy" }], rules);
+    const t = computeTotals([{ unitPricePaise: 39900, quantity: 1 }, { unitPricePaise: 60000, quantity: 1 }], rules);
     expect(t.shippingPaise).toBe(0);
     expect(t.freeDelivery).toBe(true);
     expect(t.remainingForFreePaise).toBe(0);
   });
-  it("makes delivery free when a Crunch Box is in the jhola", () => {
-    const t = computeTotals(
-      [
-        { unitPricePaise: 19900, quantity: 1, category: "box" },
-        { unitPricePaise: 4900, quantity: 1, category: "chips" },
-      ],
-      rules,
-    );
-    expect(t.shippingPaise).toBe(0);
-    expect(t.totalPaise).toBe(24800);
+  it("treats combos like everything else: free only above the threshold", () => {
+    const t = computeTotals([{ unitPricePaise: 50000, quantity: 1 }], rules);
+    expect(t.shippingPaise).toBe(4900);
+    expect(t.totalPaise).toBe(54900);
   });
   it("is all zeros for an empty jhola", () => {
     expect(computeTotals([], rules)).toMatchObject({ subtotalPaise: 0, shippingPaise: 0, totalPaise: 0, freeDelivery: false });
